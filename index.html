@@ -91,6 +91,7 @@
     <h1 class="neon">RADIANT<br><span>FUSION</span></h1>
     <div class="sub" id="titleBest"></div>
     <div class="modeDesc" id="modeDesc">Every level is harder — and pays more. How deep can you go?</div>
+    <button class="btn ghost" id="continueBtn" style="display:none;">💾 CONTINUE</button>
     <div class="tap">TAP TO START</div>
     <div class="credit">Made by Coatan</div>
   </div>
@@ -101,21 +102,23 @@
       <div id="elementGlossary"></div>
       <div class="helpSectionTitle" id="codexTitle">✨ Fusion Codex</div>
       <div style="max-width:640px;font-size:13px;color:#9ab;text-align:center;margin:0 auto 10px;line-height:1.5;">
-        Match 4 to create a ⚡ Charged tile · five in a row creates a ★ Star.<br>Slide two of them next to each other to FUSE. Every pair does something different — discover them all.
+        Match 3 = coins · 4 = small effect · 5 = big effect · 6+ or an L/T shape = huge effect.<br>Make two 4+ matches of <b>different</b> elements in one move to FUSE them. Every pair does something different — discover them all.
       </div>
       <div id="recipeList"></div>
       <div class="helpSectionTitle">⚛ Deep Mechanics</div>
       <div id="mechanicsGlossary" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:920px;margin:0 auto;">
-        <div class="eg"><div class="nm" style="color:#c26bff;">⚛ Relics</div><div class="ds">From level 3, every 3 levels: pick one of two permanent modifiers for the rest of the run.</div></div>
-        <div class="eg"><div class="nm" style="color:#7df9ff;">🌌 Wormhole Grid</div><div class="ds">From level 6, some levels fold rows onto themselves — matches wrap across the edge.</div></div>
-        <div class="eg"><div class="nm" style="color:#c26bff;">🌑 Dark Dimension</div><div class="ds">From level 8: fuse two Stars together to flip gravity and surge Void energy for a few turns.</div></div>
-        <div class="eg"><div class="nm" style="color:#ff8a00;">☢ Reactor Core</div><div class="ds">From level 4. Counts down every move. Match next to it to defuse — the more moves left, the bigger the bonus. At 0 it melts down.</div></div>
-        <div class="eg"><div class="nm" style="color:#c6ff3d;">🦠 Virus</div><div class="ds">From level 5. Crawls one cell per move and leaves dead Husks; every 5 moves it splits. Purge it with a match next to it.</div></div>
-        <div class="eg"><div class="nm" style="color:#b48cff;">🕳 Black Hole</div><div class="ds">From level 6. Eats a neighbour every move and gains mass. Harvest it with a match next to it: payout × mass. At mass 8 it implodes.</div></div>
-        <div class="eg"><div class="nm" style="color:#7b8494;">▢ Husk</div><div class="ds">Dead shell left by hazards. Can't be matched — clear it with a match next to it, an explosion, Napalm Rain or a Tidal Wave.</div></div>
-        <div class="eg"><div class="nm" style="color:#3ea8ff;">💧 Evolving Ice</div><div class="ds">From level 5. Unmatched Ice melts into Water, which boils away instantly next to Fire.</div></div>
-        <div class="eg"><div class="nm" style="color:#baff5e;">👻 Ghost Echo (relic)</div><div class="ds">With this relic, every 10th move a Ghost repeats your last swipe for free.</div></div>
-        <div class="eg wide"><div class="nm" style="color:#ffd21f;">🛡️ Adrenaline Shield</div><div class="ds">If a fruitless swipe would drain your last energy, an emergency capacitor saves you once per run.</div></div>
+        <div class="eg wide"><div class="nm" style="color:#ff2d78;">🚀 Overdrive &amp; Jackpot Roll</div><div class="ds">Effects, fusions and purged hazards fill the Overdrive meter. When it’s full: 6 moves with all coins ×3 and every match one tier stronger. At the end a Jackpot Roll multiplies everything you earned (×2 up to ×25).</div></div>
+        <div class="eg wide"><div class="nm" style="color:#7df9ff;">💾 Save Core</div><div class="ds">From level 2, now and then. It can’t be matched — hit it with an effect before its dots run out. Saved runs can be continued as often as you like from the title or game-over screen.</div></div>
+        <div class="eg"><div class="nm" style="color:#ff3a2a;">☢ Reactor Core · L4</div><div class="ds">Counts down every move. Defuse it with a match next to it — bonus × moves left. At 0: meltdown.</div></div>
+        <div class="eg"><div class="nm" style="color:#ff4f8b;">🦠 Virus · L5</div><div class="ds">Crawls one cell per move, leaves dead Husks and splits. Purge it with a match next to it or radiation.</div></div>
+        <div class="eg"><div class="nm" style="color:#ff9a3a;">🕳 Black Hole · L6</div><div class="ds">Eats a neighbour every move and gains mass. Harvest payout × mass — but it implodes when too heavy.</div></div>
+        <div class="eg"><div class="nm" style="color:#c8d2ee;">🌫 Fog · L7</div><div class="ds">Hides 2×2 tiles and drifts. Blow it away with a Wave, Vortex or fusion to reveal gold.</div></div>
+        <div class="eg"><div class="nm" style="color:#d0204a;">🩸 Energy Leech · L8</div><div class="ds">Steals ⚡ every move. Kill it to get it back ×2 — Bolt effects zap every leech on the board.</div></div>
+        <div class="eg"><div class="nm" style="color:#ff6a1a;">🌋 Lava Crack · L9</div><div class="ds">Crawls along a row and burns tiles (−⚡). Ice turns it into gold, a Wave cools it.</div></div>
+        <div class="eg"><div class="nm" style="color:#ff3d7a;">👾 Boss · L10, 15, 20…</div><div class="ds">Only effects hurt it. It attacks every 3 moves. Defeat it for a jackpot and a free Relic.</div></div>
+        <div class="eg"><div class="nm" style="color:#3dffd8;">📺 Glitch · L12</div><div class="ds">Scrambles its whole row every move. Purge it for 600+.</div></div>
+        <div class="eg"><div class="nm" style="color:#ff3c5a;">☠ Danger Zone</div><div class="ds">3+ hazards on the board at once: every coin ×1.5. Risk it — or clean up?</div></div>
+        <div class="eg"><div class="nm" style="color:#7b8494;">▢ Husk</div><div class="ds">Dead shell — blocks matches. Clear it with a match next to it or an effect.</div></div>
       </div>
     </div>
     <button class="btn" id="closeRecipes" style="margin-top:10px;">CLOSE</button>
@@ -142,6 +145,7 @@
     <div class="rescueLine" id="rescueLine"></div>
     <div id="runStats" class="runStats"></div>
     <div id="nextGoal" class="nextGoal"></div>
+    <button class="btn" id="contOverBtn" style="display:none;">💾 CONTINUE FROM SAVE</button>
     <button class="btn" id="retryBtn">▶ PLAY AGAIN</button>
     <button class="btn ghost" id="menuBtn">MENU</button>
   </div>
@@ -166,11 +170,11 @@ const CONFIG = {
   GRID: { COLS: 10, ROWS: 8, TILE: 90 },
   CANVAS: { W: 1280, H: 960 },
   ELEMENTS: {
-    NAMES: ['Fire','Ice','Poison','Electric','Void','Crystal', 'Star', 'Water', 'Virus', 'Husk', 'Black Hole', 'Reactor Core'],
-    COLORS: ['#ff5a36','#6fe0ff','#5dff3a','#ffd21f','#9d00ff','#ff22a1', '#ffffff', '#3b5bff', '#c6ff3d', '#7b8494', '#b48cff', '#ff8a00'],
-    DARK:   ['#330c06','#04232e','#0c2606','#2b2303','#1a0033','#33001a', '#111111', '#080f38', '#0d1200', '#101216', '#000000', '#2a1200'],
-    BASE_WEIGHTS: [100, 100, 90, 90, 75, 60, 0, 0, 0, 0, 0, 0],
-    VALUES:       [10, 10, 25, 25, 80, 60, 0, 8, 5, 3, 0, 0],
+    NAMES: ['Bolt','Flame','Ice','Wave','Coin','Vortex', 'Star', 'Radioactive', 'Virus', 'Husk', 'Black Hole', 'Reactor Core', 'Save Core', 'Leech', 'Glitch'],
+    COLORS: ['#ffe94a','#ff4a30','#bdf3ff','#3b82ff','#ffb020','#c45cff', '#ffffff', '#7dff2a', '#ff4f8b', '#7b8494', '#ff9a3a', '#ff3a2a', '#7df9ff', '#d0204a', '#3dffd8'],
+    DARK:   ['#2e2604','#330a05','#08222e','#061238','#2e1a02','#1c0633', '#111111', '#0c2204', '#200410', '#101216', '#000000', '#2a0604', '#04202a', '#1a0208', '#021a16'],
+    BASE_WEIGHTS: [95, 100, 100, 100, 80, 90, 0, 85, 0, 0, 0, 0, 0, 0, 0],
+    VALUES:       [15, 12, 12, 12, 30, 20, 0, 25, 5, 3, 0, 0, 0, 0, 0],
   },
   ENERGY: {
     MAX: 30,
@@ -226,7 +230,11 @@ let VAULT_X=106, VAULT_Y=810;
 let HYPER_VIGNETTE=null, DARK_VIGNETTE=null;
 let boardReady=false, pendingOrient=null;
 const L={ mode:'side', energy:{x:0,y:0,w:0,h:0,horiz:false}, mult:{x:0,y:0,w:0,h:0,horiz:false} };
-const F=0, I=1, G=2, E=3, V=4, C=5, S=6, W=7, PZ=8, HUSK=9, BH=10, CORE=11; 
+const BOLT=0, FIRE=1, ICE=2, WAVE=3, COIN=4, VX=5, S=6, RAD=7, PZ=8, HUSK=9, BH=10, CORE=11, SAVE=12, LEECH=13, GLITCH=14;
+// Oude namen blijven bestaan voor bestaande code; Void/Crystal bestaan niet meer (-1 matcht nooit).
+const E=BOLT, F=FIRE, I=ICE, W=WAVE, G=WAVE, V=-1, C=-1;
+const ELEMENTS_BASE=[BOLT,FIRE,ICE,WAVE,COIN,VX];
+
 const ENAMES=CONFIG.ELEMENTS.NAMES;
 const ECOL =CONFIG.ELEMENTS.COLORS;
 const EDARK=CONFIG.ELEMENTS.DARK;
@@ -256,8 +264,8 @@ function marginalSlideCost(dist){ return 1 + slideCostGrowth()*dist; }
 // Schuifkosten in hele getallen: 1 vakje kost altijd 1 ⚡, elk extra vakje wordt duurder (groeit per level).
 // De sleeplimiet en de echte prijs gebruiken exact dezelfde formule, zodat een zet nooit 'stil' geweigerd wordt.
 function cumulativeSlideCost(d){ d=Math.round(Math.abs(d)); if(d<=0) return 0; const g=slideCostGrowth()*0.5; return Math.max(1, Math.round(d + g*(d*d-d)/2)); }
-function slideCost(d){ const base=cumulativeSlideCost(d); if(base<=0) return 0; const m=hasRelic('glass')?1.5:(hasRelic('quantum')?0.6:1); return Math.max(1,Math.round(base*m)); }
-function maxPaidDistance(s){ s=Math.round(Math.max(0,s)); let d=0; while(d<Math.max(COLS,ROWS) && slideCost(d+1)<=s) d++; return d; }
+function slideCost(d){ const base=cumulativeSlideCost(d); if(base<=0) return 0; if((GS.freeMoves||0)>0) return 0; const m=hasRelic('glass')?1.5:(hasRelic('quantum')?0.6:1); return Math.max(1,Math.round(base*m))+(hasRelic('over')?1:0); }
+function maxPaidDistance(s){ if((GS.freeMoves||0)>0) return Math.max(COLS,ROWS); s=Math.round(Math.max(0,s)); let d=0; while(d<Math.max(COLS,ROWS) && slideCost(d+1)<=s) d++; return d; }
 const SHAKE_MAX=CONFIG.SHAKE.MAX;
 const SHAKE_MAX_SPECIAL=CONFIG.SHAKE.MAX_SPECIAL;
 const MAX_HOLES=CONFIG.HAZARDS.MAX_HOLES;
@@ -272,7 +280,7 @@ const STATES = Object.freeze({
   TITLE: 'title', IDLE: 'idle', DRAG: 'drag', SNAP: 'snap', RESOLVE: 'resolve',
   MATCH_FLASH: 'match_flash', COIN_FLIGHT: 'coin_flight', FALL: 'fall',
   VAULT_PAYOUT: 'vault_payout', JACKPOT: 'jackpot', MELT: 'melt', OVER: 'over',
-  LAST_CHANCE: 'last_chance', RELIC_SELECT: 'relic_select', FUSE: 'fuse',
+  LAST_CHANCE: 'last_chance', RELIC_SELECT: 'relic_select', FUSE: 'fuse', ROLL: 'roll',
 });
 
 const GAME_MODES = { ZEN: CONFIG.MODE.ZEN.id, CORE: CONFIG.MODE.CORE.id };
@@ -280,7 +288,7 @@ function modeConfig(){ return GS.mode===GAME_MODES.ZEN ? CONFIG.MODE.ZEN : CONFI
 function hazardsEnabled(){ return true; }
 function isZen(){ return false; }
 // Systemen komen pas vrij naarmate je hoger komt — elk nieuw level voelt als een upgrade.
-const FEATURE_LEVEL = { fusion:2, stars:3, relics:3, core:4, hyper:4, iceMelt:5, crystalMelt:5, virus:5, blackhole:6, wormhole:6, bombs:7, darkDim:8 };
+const FEATURE_LEVEL = { fusion:2, save:2, rad:3, stars:3, relics:3, core:4, virus:5, blackhole:6, wormhole:6, fog:7, bombs:7, leech:8, darkDim:8, lava:9, boss:10, glitch:12, iceMelt:999, crystalMelt:999 };
 function featureOn(f){ return currentLevel()>=(FEATURE_LEVEL[f]||1); }
 // Hoe hoger het level (en dus hoe zwaarder), hoe meer elke munt waard is.
 function rewardMult(){ return Math.round((1+0.3*(currentLevel()-1))*10)/10; }
@@ -314,15 +322,16 @@ function slideCostGrowth(){
 
 const RECIPE_UNLOCK_LEVEL={ 1:1, 2:2, 3:3, 6:4, 5:5, 8:6, 17:8, 14:9 };
 const LEVEL_UNLOCKS={
-  2:'✨ FUSIONS — slide two Charged tiles next to each other to fuse them. 12 fusions to discover!',
-  3:'★ STARS — five in a row creates a Star. Star + Charged = Prismatic Cascade!\n⚛ RELICS — choose your first permanent power-up!',
-  4:'☢ REACTOR CORES — defuse them before they count down. Bigger bonus the sooner you do it.\n🚀 HYPERDRIVE — hit a 10× cascade!',
-  5:'🦠 VIRUS — it crawls and leaves Husks. Purge it for 400+ coins!\n💎 Crystal tiles emerge · 💧 Ice now melts.',
-  6:'🕳 BLACK HOLES — they grow by eating tiles. Harvest them heavy for huge payouts… before mass 8!\n🌌 Wormhole levels can appear.',
-  7:'💣 Bomb tiles clear 3×3 when they land.',
-  8:'🌑 DARK DIMENSION — match two Stars together!',
-  9:'🦠 Viruses can now appear in pairs. Hazards spawn faster.',
-  10:'☀ SOLAR CORE — 2 reshuffles per level!'
+  2:'✨ FUSIONS — make two 4+ matches of different elements in one move to fuse them. 22 to discover!\n💾 SAVE CORES — hit them with an effect to save your progress.',
+  3:'☢ RADIOACTIVE tiles join the board: radiation, mutation… and the NUKE.\n⚛ RELICS — choose your first permanent power-up!',
+  4:'☢ REACTOR CORES — defuse them before they count down.',
+  5:'🦠 VIRUS — it crawls, leaves Husks and splits. Purge it for 400+ coins!',
+  6:'🕳 BLACK HOLES — they grow by eating tiles. Harvest them heavy… before they implode!\n🌌 Wormhole levels can appear.',
+  7:'🌫 FOG hides tiles — blow it away for hidden gold.\n💣 Bomb tiles clear 3×3 when they land.',
+  8:'🩸 ENERGY LEECHES steal ⚡ every move. Kill them to get it back ×2!',
+  9:'🌋 LAVA CRACKS crawl along rows and burn tiles. Ice turns them into gold.',
+  10:'👾 BOSS FIGHT! A boss appears every 5 levels — only effects hurt it.\n☀ SOLAR CORE — 2 reshuffles per level!',
+  12:'📺 GLITCHES scramble their row every move. Hazards hit harder — rewards climb higher.'
 };
 
 const REACT_MIN_GROUP=CONFIG.MATCH.REACT_MIN_GROUP;
@@ -569,26 +578,81 @@ function parasitePath(cx,cy,s){
 
 const SPR={base:[],mega:[]};
 
+function rrPath(g,x,y,w,h,r){ g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function hexA(h,a){ const n=parseInt(h.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; }
+function tileBase(g,col,dark){
+  const m=6; const bg=g.createLinearGradient(0,m,0,T-m); bg.addColorStop(0,hexA(col,.30)); bg.addColorStop(.55,dark); bg.addColorStop(1,'#03040a');
+  rrPath(g,m,m,T-2*m,T-2*m,16); g.fillStyle=bg; g.fill();
+  const rad=g.createRadialGradient(T/2,T*.55,4,T/2,T*.55,T*.5); rad.addColorStop(0,hexA(col,.28)); rad.addColorStop(1,hexA(col,0)); g.fillStyle=rad; g.fill();
+  g.lineWidth=2.5; g.strokeStyle=hexA(col,.75); g.stroke();
+  g.save(); rrPath(g,m+3,m+3,T-2*m-6,(T-2*m)*.42,13); g.clip();
+  const gl=g.createLinearGradient(0,m,0,T*.5); gl.addColorStop(0,'rgba(255,255,255,.22)'); gl.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle=gl; g.fillRect(0,0,T,T); g.restore();
+}
+function gGlow(g,col,blur){ g.shadowColor=col; g.shadowBlur=blur; } function gNoGlow(g){ g.shadowBlur=0; }
+const ICON={};
+ICON[BOLT]=function(g,c,cy,s){
+  const p=new Path2D(); p.moveTo(c+s*.18,cy-s); p.lineTo(c-s*.62,cy+s*.12); p.lineTo(c-s*.02,cy+s*.12); p.lineTo(c-s*.24,cy+s); p.lineTo(c+s*.64,cy-s*.16); p.lineTo(c+s*.04,cy-s*.16); p.closePath();
+  const gr=g.createLinearGradient(c,cy-s,c,cy+s); gr.addColorStop(0,'#fffbd6'); gr.addColorStop(.45,'#ffe94a'); gr.addColorStop(1,'#ff9d00');
+  gGlow(g,'#ffe94a',16); g.fillStyle=gr; g.fill(p); gNoGlow(g); g.lineWidth=2.2; g.strokeStyle='#5a3c00'; g.lineJoin='round'; g.stroke(p);
+  g.strokeStyle='rgba(255,255,255,.9)'; g.lineWidth=2; g.beginPath(); g.moveTo(c+s*.08,cy-s*.78); g.lineTo(c-s*.38,cy+s*.02); g.stroke();
+};
+ICON[FIRE]=function(g,c,cy,s){
+  const o=new Path2D(); o.moveTo(c,cy+s*.95);
+  o.bezierCurveTo(c-s*.85,cy+s*.95,c-s*.95,cy+s*.05,c-s*.45,cy-s*.35); o.bezierCurveTo(c-s*.42,cy-s*.05,c-s*.25,cy+s*.05,c-s*.15,cy-s*.05);
+  o.bezierCurveTo(c-s*.3,cy-s*.55,c-s*.05,cy-s*.85,c+s*.1,cy-s*1.05); o.bezierCurveTo(c+s*.1,cy-s*.6,c+s*.45,cy-s*.5,c+s*.55,cy-s*.15);
+  o.bezierCurveTo(c+s*.62,cy-s*.32,c+s*.6,cy-s*.42,c+s*.55,cy-s*.55); o.bezierCurveTo(c+s*1.0,cy-s*.1,c+s*.9,cy+s*.95,c,cy+s*.95); o.closePath();
+  const gr=g.createLinearGradient(c,cy+s,c,cy-s); gr.addColorStop(0,'#ffd24a'); gr.addColorStop(.35,'#ff7a1f'); gr.addColorStop(1,'#ff2a1a');
+  gGlow(g,'#ff5a1a',18); g.fillStyle=gr; g.fill(o); gNoGlow(g); g.lineWidth=2.2; g.strokeStyle='#4a0a00'; g.stroke(o);
+  const i2=new Path2D(); i2.moveTo(c,cy+s*.8); i2.bezierCurveTo(c-s*.45,cy+s*.8,c-s*.45,cy+s*.2,c-s*.1,cy-s*.1); i2.bezierCurveTo(c-s*.05,cy+s*.15,c+s*.1,cy+s*.15,c+s*.12,cy-s*.25); i2.bezierCurveTo(c+s*.5,cy+s*.1,c+s*.45,cy+s*.8,c,cy+s*.8); i2.closePath();
+  const gi=g.createLinearGradient(c,cy+s*.8,c,cy-s*.25); gi.addColorStop(0,'#ffffff'); gi.addColorStop(1,'#ffe46a'); g.fillStyle=gi; g.fill(i2);
+};
+ICON[ICE]=function(g,c,cy,s){
+  const top=new Path2D(); top.moveTo(c,cy-s*.95); top.lineTo(c+s*.88,cy-s*.5); top.lineTo(c,cy-s*.05); top.lineTo(c-s*.88,cy-s*.5); top.closePath();
+  const left=new Path2D(); left.moveTo(c-s*.88,cy-s*.5); left.lineTo(c,cy-s*.05); left.lineTo(c,cy+s*.95); left.lineTo(c-s*.88,cy+s*.5); left.closePath();
+  const right=new Path2D(); right.moveTo(c+s*.88,cy-s*.5); right.lineTo(c,cy-s*.05); right.lineTo(c,cy+s*.95); right.lineTo(c+s*.88,cy+s*.5); right.closePath();
+  gGlow(g,'#9eeaff',16); g.fillStyle='rgba(232,252,255,.96)'; g.fill(top); gNoGlow(g);
+  let gr=g.createLinearGradient(c-s,cy,c,cy+s); gr.addColorStop(0,'rgba(170,232,255,.95)'); gr.addColorStop(1,'rgba(90,190,240,.95)'); g.fillStyle=gr; g.fill(left);
+  gr=g.createLinearGradient(c,cy,c+s,cy+s); gr.addColorStop(0,'rgba(120,205,245,.95)'); gr.addColorStop(1,'rgba(50,140,210,.95)'); g.fillStyle=gr; g.fill(right);
+  g.lineWidth=2; g.strokeStyle='#ffffff'; g.lineJoin='round'; g.stroke(top); g.strokeStyle='rgba(255,255,255,.75)'; g.stroke(left); g.stroke(right);
+  g.strokeStyle='rgba(255,255,255,.85)'; g.lineWidth=2.5; g.beginPath(); g.moveTo(c-s*.62,cy-s*.2); g.lineTo(c-s*.62,cy+s*.3); g.stroke();
+  g.fillStyle='#fff'; g.beginPath(); g.arc(c+s*.38,cy-s*.55,s*.07,0,Math.PI*2); g.fill();
+};
+ICON[WAVE]=function(g,c,cy,s){
+  const p=new Path2D(); p.moveTo(c-s*1.0,cy+s*.85);
+  p.bezierCurveTo(c-s*.95,cy+s*.1,c-s*.55,cy-s*.75,c+s*.15,cy-s*.85); p.bezierCurveTo(c+s*.75,cy-s*.92,c+s*1.0,cy-s*.35,c+s*.7,cy-s*.1);
+  p.bezierCurveTo(c+s*.5,cy+s*.05,c+s*.2,cy-s*.15,c+s*.3,cy-s*.4); p.bezierCurveTo(c-s*.15,cy-s*.3,c-s*.25,cy+s*.3,c+s*.15,cy+s*.5);
+  p.bezierCurveTo(c+s*.5,cy+s*.65,c+s*.8,cy+s*.5,c+s*1.0,cy+s*.45); p.lineTo(c+s*1.0,cy+s*.85); p.closePath();
+  const gr=g.createLinearGradient(c,cy-s,c,cy+s); gr.addColorStop(0,'#cfe6ff'); gr.addColorStop(.35,'#3b82ff'); gr.addColorStop(1,'#123a9e');
+  gGlow(g,'#3b82ff',16); g.fillStyle=gr; g.fill(p); gNoGlow(g); g.lineWidth=2.2; g.strokeStyle='#04123a'; g.lineJoin='round'; g.stroke(p);
+  g.strokeStyle='#ffffff'; g.lineWidth=3; g.lineCap='round'; g.beginPath(); g.moveTo(c-s*.5,cy-s*.45); g.quadraticCurveTo(c,cy-s*.86,c+s*.55,cy-s*.68); g.stroke();
+  g.fillStyle='#fff'; for(const [dx,dy,r] of [[.85,-.55,.08],[.98,-.32,.06],[.62,-.78,.05]]){ g.beginPath(); g.arc(c+s*dx,cy+s*dy,s*r,0,Math.PI*2); g.fill(); }
+};
+ICON[COIN]=function(g,c,cy,s){
+  gGlow(g,'#ffb020',16); let gr=g.createRadialGradient(c-s*.3,cy-s*.35,s*.1,c,cy,s); gr.addColorStop(0,'#fff3b0'); gr.addColorStop(.5,'#ffc23a'); gr.addColorStop(1,'#c77800');
+  g.fillStyle=gr; g.beginPath(); g.arc(c,cy,s*.92,0,Math.PI*2); g.fill(); gNoGlow(g); g.lineWidth=2.4; g.strokeStyle='#5a3300'; g.stroke();
+  g.lineWidth=2; g.strokeStyle='rgba(120,70,0,.75)'; g.beginPath(); g.arc(c,cy,s*.68,0,Math.PI*2); g.stroke();
+  const st=new Path2D(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5; const r=i%2?s*.2:s*.46; const x=c+Math.cos(a)*r, y=cy+Math.sin(a)*r; i?st.lineTo(x,y):st.moveTo(x,y); } st.closePath();
+  gr=g.createLinearGradient(c,cy-s*.5,c,cy+s*.5); gr.addColorStop(0,'#fff7c8'); gr.addColorStop(1,'#e59a00'); g.fillStyle=gr; g.fill(st); g.lineWidth=1.6; g.strokeStyle='#7a4500'; g.stroke(st);
+  g.strokeStyle='rgba(255,255,255,.85)'; g.lineWidth=3; g.lineCap='round'; g.beginPath(); g.arc(c,cy,s*.8,Math.PI*1.1,Math.PI*1.45); g.stroke();
+};
+ICON[VX]=function(g,c,cy,s){
+  gGlow(g,'#c45cff',18); g.lineCap='round';
+  for(let arm=0;arm<3;arm++){ let px=null,py=null;
+    for(let i=0;i<=26;i++){ const t=i/26; const a=arm*Math.PI*2/3 + t*3.6; const r=s*(0.12+0.86*t); const x=c+Math.cos(a)*r, y=cy+Math.sin(a)*r;
+      if(px!==null){ g.lineWidth=1.5+7*t; g.strokeStyle= t<.45 ? '#ffffff' : (t<.75 ? '#e7a6ff' : '#c45cff'); g.beginPath(); g.moveTo(px,py); g.lineTo(x,y); g.stroke(); } px=x; py=y; } }
+  gNoGlow(g); g.fillStyle='#14001f'; g.beginPath(); g.arc(c,cy,s*.16,0,Math.PI*2); g.fill(); g.lineWidth=2; g.strokeStyle='#fff'; g.stroke();
+};
+ICON[RAD]=function(g,c,cy,s){
+  gGlow(g,'#7dff2a',18); g.fillStyle='#0b1a03'; g.beginPath(); g.arc(c,cy,s*.98,0,Math.PI*2); g.fill(); gNoGlow(g); g.lineWidth=2.4; g.strokeStyle='#7dff2a'; g.stroke();
+  const gr=g.createRadialGradient(c,cy,s*.1,c,cy,s*.9); gr.addColorStop(0,'#eaffc0'); gr.addColorStop(1,'#62e81a'); g.fillStyle=gr;
+  for(let i=0;i<3;i++){ const a0=-Math.PI/2+i*Math.PI*2/3-Math.PI/6, a1=a0+Math.PI/3; g.beginPath(); g.arc(c,cy,s*.82,a0,a1); g.arc(c,cy,s*.26,a1,a0,true); g.closePath(); g.fill(); }
+  g.beginPath(); g.arc(c,cy,s*.17,0,Math.PI*2); g.fill();
+};
 function buildSprites(){
-  for(const t of [0,1,2,3,4,5,7]){
-    let c=mkCanvas(T,T), g=c.getContext('2d');
-    const rr=new Path2D(); const m=7;
-    rr.roundRect ? rr.roundRect(m,m,T-2*m,T-2*m,14) : rr.rect(m,m,T-2*m,T-2*m);
-    g.fillStyle=EDARK[t]; g.fill(rr);
-    g.lineWidth=2; g.strokeStyle=ECOL[t]; g.globalAlpha=.35; g.stroke(rr); g.globalAlpha=1;
-    const p = shapePath(t,T/2,T/2,T*.28);
-    g.fillStyle = ECOL[t]; g.globalAlpha = 0.25; g.fill(p); g.globalAlpha = 1; glowStroke(g,p,ECOL[t],true);
-    SPR.base[t]=c;
-    
-    c=mkCanvas(T,T); g=c.getContext('2d');
-    g.fillStyle=EDARK[t]; g.fill(rr);
-    const ring=new Path2D(); ring.arc(T/2,T/2,T*.40,0,Math.PI*2); glowStroke(g,ring,ECOL[t],false);
-    const pmega = shapePath(t,T/2,T/2,T*.24);
-    g.fillStyle = ECOL[t]; g.globalAlpha = 0.25; g.fill(pmega); g.globalAlpha = 1;
-    glowStroke(g,pmega,'#ffffff',false); glowStroke(g,pmega,ECOL[t],true);
-    SPR.mega[t]=c;
+  for(const t of [BOLT,FIRE,ICE,WAVE,COIN,VX,RAD]){
+    const c=mkCanvas(T,T), g=c.getContext('2d'); tileBase(g,ECOL[t],EDARK[t]); ICON[t](g,T/2,T/2+1,T*.3);
+    SPR.base[t]=c; SPR.mega[t]=c;
   }
-  
   // Star (t=6)
   let c=mkCanvas(T,T); let g=c.getContext('2d');
   const starBg=new Path2D(); const sm=7;
@@ -626,7 +690,7 @@ function buildSprites(){
   g.strokeStyle='#3a404c'; g.lineWidth=2; g.beginPath(); g.moveTo(T*.3,T*.25); g.lineTo(T*.48,T*.5); g.lineTo(T*.38,T*.72); g.moveTo(T*.48,T*.5); g.lineTo(T*.7,T*.42); g.stroke();
   SPR.base[9]=c; SPR.mega[9]=c;
   // Black hole (10) en Reactor core (11): achtergrond; de rest wordt live getekend
-  for(const t of [10,11]){ c=mkCanvas(T,T); g=c.getContext('2d'); const b=new Path2D(); b.roundRect ? b.roundRect(7,7,T-14,T-14,14) : b.rect(7,7,T-14,T-14);
+  for(const t of [10,11,12,13,14,8]){ c=mkCanvas(T,T); g=c.getContext('2d'); const b=new Path2D(); b.roundRect ? b.roundRect(7,7,T-14,T-14,14) : b.rect(7,7,T-14,T-14);
     g.fillStyle=EDARK[t]; g.fill(b); g.lineWidth=2; g.strokeStyle=ECOL[t]; g.globalAlpha=.45; g.stroke(b); SPR.base[t]=c; SPR.mega[t]=c; }
 }
 buildSprites();
@@ -756,11 +820,11 @@ const RELICS = [
   { id:'glass',   n:'Glass Cannon',   icon:'💥', d:'+50% coins from every match. Slide energy costs are 50% higher.' },
   { id:'quantum', n:'Quantum Shift',  icon:'🌀', d:'Slide energy costs are 40% cheaper. Electric tiles give 25% less energy.' },
   { id:'echo',    n:'Ghost Echo',     icon:'👻', d:'Every 10th move, a Ghost repeats your last swipe for free.' },
-  { id:'over',    n:'Overcharge',     icon:'⚡', d:'Electric tiles give double energy. Void tiles cost double energy.' },
-  { id:'vamp',    n:'Vampiric Core',  icon:'🩸', d:'Void tiles grant +2 energy instead of draining it.' },
-  { id:'stellar', n:'Stellar Magnet', icon:'⭐', d:'Star reactions grant 50% more energy.' },
+  { id:'over',    n:'Overcharge',     icon:'⚡', d:'Bolt tiles give double energy. Every move costs +1 extra energy.' },
+  { id:'vamp',    n:'Vampiric Core',  icon:'🩸', d:'Every Vortex tile you match grants +2 energy.' },
+  { id:'stellar', n:'Turbo Core',     icon:'🚀', d:'The Overdrive meter fills 50% faster.' },
   { id:'vault',   n:'Iron Vault',     icon:'🏦', d:'Vault coins transfer instantly. Gold tiles pay ×3 instead of ×5.' },
-  { id:'cryo',    n:'Cryo Core',      icon:'❄️', d:'Ice never melts into Water. Every matched Ice tile heals +1 energy.' },
+  { id:'cryo',    n:'Cryo Core',      icon:'❄️', d:'Freezes last 2 turns longer. Every matched Ice tile heals +1 energy.' },
   { id:'second',  n:'Second Wind',    icon:'🛡️', d:'The Adrenaline Shield can trigger twice per run instead of once.' },
 ];
 function hasRelic(id){ return GS.relics && GS.relics.has(id); }
@@ -808,16 +872,16 @@ function getActiveElementCount(){
 
 const RNG_DROP_CHANCE=CONFIG.DROPS.LUCKY_CHANCE;
 function newTile(){
-  const eCount = getActiveElementCount();
-  let total = 0; for(let i=0; i<eCount; i++) total += BASE_WEIGHTS[i];
-  let r = Math.random() * total; let t = 0;
-  for(let i=0; i<eCount; i++) { if(r < BASE_WEIGHTS[i]) { t = i; break; } r -= BASE_WEIGHTS[i]; }
+  const pool = featureOn('rad') ? [...ELEMENTS_BASE, RAD] : ELEMENTS_BASE;
+  let total = 0; for(const i of pool) total += BASE_WEIGHTS[i];
+  let r = Math.random() * total; let t = pool[0];
+  for(const i of pool) { if(r < BASE_WEIGHTS[i]) { t = i; break; } r -= BASE_WEIGHTS[i]; }
 
   const _lvlNow=currentLevel();
-  const _bombChance=GS.hyper ? HYPER_BOMB_CHANCE : (featureOn('bombs') ? 0.04 : 0);
+  const _bombChance=featureOn('bombs') ? 0.03 : 0;
   const tile={t,mega:false,dormant:false,gold:false,bomb:_bombChance>0&&Math.random()<_bombChance,fall:0,turnsOnBoard:0};
   if(!tile.bomb&&!GS.tut.active&&Math.random()<RNG_DROP_CHANCE){
-    if(Math.random()<0.5) tile.mega=true; else tile.gold=true; tile.luckyDrop=true; 
+    tile.gold=true; tile.luckyDrop=true; 
   }
   return tile;
 }
@@ -848,13 +912,14 @@ function reset(){
   GS.darkDimension=0; GS.darkDimensionMax=0; GS.darkDimensionThisRun=false;
   GS.moveCount=0; GS.lastSwipe=null; GS.echoActive=false; GS.echoDoneForMove=0;
   GS.adrenalineCharges=1; GS.adrenalineUsed=0; GS.telegraphs=[];
+  GS.od=0; GS.odReady=false; GS.hyperMoves=0; GS.odEarn=0; GS.roll=null; GS.boss=null; GS.fogs=[]; GS.lavas=[]; GS.freeMoves=0; GS.freezeAll=0; GS.movesSinceSave=8; GS.turnCoinMult=1; GS.turnFx=[];
   initBoard(); GS.state=STATES.IDLE;
 }
 boardReady=false; resize(); initBoard(); boardReady=true;
 
 const TUT_STEPS=[
-  { text:'Welcome to the reactor. Swipe the highlighted row LEFT so the three fire tiles line up.', guide:true },
-  { text:'Nice — three or more of the same shape clear away.', guide:false },
+  { text:'Welcome to the reactor. Swipe the highlighted row LEFT so the three flames line up.', guide:true },
+  { text:'Nice! 3 = coins. Match 4 for a small effect, 5 for a big one, 6+ or an L/T shape for a HUGE one.', guide:false },
   { text:'The ⚡ energy bar below only pays for your NET move — dragging around to think is free.', guide:false },
   { text:'Tap ❓ HELP to see reactions you can discover. Chain cascades for big payouts!', guide:false }
 ];
@@ -1000,7 +1065,7 @@ function findGroups(){
 }
 function fuse2x2(){
   let fused=false;
-  if(GS.fusesThisChain>=MAX_FUSES_PER_CHAIN||GS.comboChain>0||!GS.currentTurnIsSlide) return false; 
+  return false; 
   for(let r=0;r<ROWS-1;r++)for(let c=0;c<COLS-1;c++){
     const a=GS.board[r][c],b=GS.board[r][c+1],d=GS.board[r+1][c],e2=GS.board[r+1][c+1];
     if(a&&b&&d&&e2&&!a.mega&&!b.mega&&!d.mega&&!e2.mega&&
@@ -1102,7 +1167,9 @@ function applyMegaTileEffect(m,rm){
       fxRing(px,py,'#3ea8ff',T*1.8); boom(1.0); addText(px,py-30,'⬟ MEGA WATER +5 ⚡','#3ea8ff'); break;
   }
 }
-function checkSteamReaction(){
+function checkSteamReaction(){ return false;
+}
+function _oldSteam(){
   if(!hazardsEnabled()) return false;
   const steamPairs=[]; const usedSteam=new Set();
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
@@ -1185,28 +1252,47 @@ function applyTurnStatuses(){
  *  Reactor Core: telt af. Ontmantel hem (match ernaast) voor een vette bonus; bij 0 ontploft hij.
  *  Opruimen: maak een match direct ernaast, of raak ze met een explosie/fusie.
  * ------------------------------------------------------------------- */
-function isHazard(cell){ return cell && (cell.t===PZ||cell.t===BH||cell.t===CORE||cell.t===HUSK); }
+function isHazard(cell){ return cell && (cell.t===PZ||cell.t===BH||cell.t===CORE||cell.t===HUSK||cell.t===LEECH||cell.t===GLITCH); }
 function countType(t){ let n=0; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r]&&GS.board[r][c]; if(cl&&cl.t===t) n++; } return n; }
-function plainCells(){ const out=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&cl.t<=5&&!cl.mega&&!cl.gold&&!cl.bomb) out.push([c,r]); } return out; }
+function plainCells(){ const out=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&(cl.t<=5||cl.t===RAD)&&!cl.mega&&!cl.gold&&!cl.bomb) out.push([c,r]); } return out; }
 function makeHazard(cell,t){ cell.t=t; cell.mega=false; cell.gold=false; cell.bomb=false; cell.dormant=false; cell.telegraph=null; cell.frozen=0;
-  if(t===PZ){ cell.age=0; } if(t===BH){ cell.mass=1; cell.bank=0; } if(t===CORE){ const lvl=currentLevel(); cell.timerMax=Math.max(4,8-Math.floor(lvl/3)); cell.timer=cell.timerMax; } }
+  cell.irr=0; if(t===PZ){ cell.age=0; } if(t===BH){ cell.mass=1; cell.bank=0; } if(t===LEECH){ cell.stolen=0; } if(t===CORE){ const lvl=currentLevel(); cell.timerMax=Math.max(4,8-Math.floor(lvl/3)); cell.timer=cell.timerMax; } }
 function trySpawnHazard(){
   const lvl=currentLevel(); const opts=[];
   if(featureOn('core') && countType(CORE) < 1+Math.floor((lvl-4)/4)) opts.push(CORE);
   if(featureOn('virus') && countType(PZ) < (lvl>=9?2:1)) opts.push(PZ);
   if(featureOn('blackhole') && countType(BH) < 1) opts.push(BH);
+  if(featureOn('leech') && countType(LEECH) < (lvl>=13?2:1)) opts.push(LEECH);
+  if(featureOn('glitch') && countType(GLITCH) < 1) opts.push(GLITCH);
+  if(featureOn('fog') && (GS.fogs||[]).length < (lvl>=11?2:1)) opts.push('fog');
+  if(featureOn('lava') && (GS.lavas||[]).length < 1) opts.push('lava');
   if(!opts.length) return;
-  const t=opts[rnd(opts.length)]; const cand=plainCells(); if(!cand.length) return;
+  const pick=opts[rnd(opts.length)]; if(pick==='fog'){ spawnFog(); return; } if(pick==='lava'){ spawnLava(); return; }
+  const t=pick; const cand=plainCells(); if(!cand.length) return;
   const [c,r]=cand[rnd(cand.length)]; makeHazard(GS.board[r][c],t);
   const px=cX(c)+T/2, py=cY(r)+T/2; fxRing(px,py,ECOL[t],T*1.6); burst(px,py,ECOL[t],18); sfx.telegraph();
   if(t===PZ){ addText(px,py-34,'🦠 VIRUS!',ECOL[t],30); hintOnce('virus','🦠 A Virus! It crawls one cell per turn and leaves dead Husks. Make a match right next to it to purge it — big payout!'); }
   if(t===BH){ addText(px,py-34,'🕳 BLACK HOLE',ECOL[t],30); hintOnce('bh','🕳 A Black Hole grows by eating tiles. Harvest it with a match next to it — the heavier it is, the more it pays. At mass 8 it implodes!'); }
+  if(t===LEECH){ addText(px,py-34,'🩸 LEECH',ECOL[t],30); hintOnce('leech','🩸 An ENERGY LEECH drains 1 ⚡ every move. Kill it to get all stolen energy back ×2 — Bolt effects zap every leech!'); }
+  if(t===GLITCH){ addText(px,py-34,'📺 GLITCH',ECOL[t],30); hintOnce('glitch','📺 A GLITCH scrambles its row every move. Purge it with a match next to it.'); }
   if(t===CORE){ addText(px,py-34,'☢ REACTOR CORE',ECOL[t],30); hintOnce('core','☢ A Reactor Core is counting down! Defuse it with a match next to it. The more moves left, the bigger the bonus.'); }
 }
 function updateHazards(){
   if(GS.tut.active) return;
   const lvl=currentLevel(); const freq = lvl>=9?4:(lvl>=6?5:6);
+  const frozenAll=(GS.freezeAll||0)>0; if(frozenAll) GS.freezeAll--;
   if(GS.turnNr%freq===0) trySpawnHazard();
+  // Save Core
+  GS.movesSinceSave=(GS.movesSinceSave||0)+1; let hasSave=false;
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&cl.t===SAVE){ hasSave=true; cl.life--; if(cl.life<=0){ cl.t=ELEMENTS_BASE[rnd(6)]; fxCloud(cX(c)+T/2,cY(r)+T/2,'#7df9ff'); addText(cX(c)+T/2,cY(r)+T/2-20,'SAVE LOST','#7df9ff',24); } } }
+  if(featureOn('save')&&!hasSave&&GS.movesSinceSave>=18){ GS.movesSinceSave=0; spawnSaveCore(); }
+  if(!frozenAll){ moveFogs(); updateLava(); }
+  // Leeches & glitches
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(!cl) continue;
+    if(cl.t===LEECH){ if(cl.frozen>0){ cl.frozen--; continue; } const d=lvl>=14?2:1; const got=Math.min(d,Math.round(GS.energy)); GS.energy=clamp(GS.energy-got,0,ENERGY_MAX); cl.stolen=(cl.stolen||0)+got; if(got) { GS.energyFlash=.3; addText(cX(c)+T/2,cY(r)+T/2-28,'−'+got+' ⚡','#ff4a6a',22); } }
+    if(cl.t===GLITCH){ if(cl.frozen>0){ cl.frozen--; continue; } const row=GS.board[r]; for(let i=row.length-1;i>0;i--){ const j=rnd(i+1); const tmp=row[i]; row[i]=row[j]; row[j]=tmp; } fxLaser(GX,cY(r)+T/2,GX+GW,cY(r)+T/2,'#3dffd8'); tone(80,2000,.12,'square',.06); }
+    if(cl.irr>0) cl.irr--; }
+  bossTurn();
   // Virussen kruipen
   const viruses=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&cl.t===PZ) viruses.push([c,r,cl]); }
   for(const [c,r,cl] of viruses){
@@ -1215,7 +1301,7 @@ function updateHazards(){
     const cand=[]; for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nc=c+dx,nr=r+dy; if(!inGrid(nc,nr)) continue; const nb=GS.board[nr][nc]; if(nb&&nb.t<=7&&nb.t!==S&&!nb.mega) cand.push([nc,nr]); }
     if(!cand.length) continue;
     const [nc,nr]=cand[rnd(cand.length)]; const target=GS.board[nr][nc];
-    const split = cl.age%5===0 && countType(PZ)<3;
+    const split = cl.age%Math.max(3,6-Math.floor(lvl/5))===0 && countType(PZ)<3;
     makeHazard(target,PZ); target.age=0;
     if(!split){ cl.t=HUSK; cl.age=0; } else { cl.age=0; addText(cX(c)+T/2,cY(r)+T/2-30,'SPLIT!',ECOL[PZ],28); }
     const tx=cX(nc)+T/2, ty=cY(nr)+T/2; burst(tx,ty,ECOL[PZ],12); fxSuck(cX(c)+T/2,cY(r)+T/2,tx,ty); boom(0.4);
@@ -1229,7 +1315,7 @@ function updateHazards(){
       cl.bank=(cl.bank||0)+ELEM_VAL[eaten.t]*(eaten.gold?goldMult():1); fxSuck(cX(ec)+T/2,cY(er)+T/2,cX(c)+T/2,cY(r)+T/2); burst(cX(ec)+T/2,cY(er)+T/2,ECOL[eaten.t],8); GS.board[er][ec]=null; }
     cl.mass=(cl.mass||1)+1; boom(0.5+cl.mass*0.08);
     if(cl.mass===6) addText(cX(c)+T/2,cY(r)+T/2-36,'⚠ UNSTABLE',ECOL[BH],28);
-    if(cl.mass>=8){ // implosie
+    if(cl.mass>=Math.max(6,9-Math.floor(lvl/6))){ // implosie
       const px=cX(c)+T/2, py=cY(r)+T/2; const loss=Math.round(6*hazardScale());
       GS.energy=clamp(GS.energy-loss,0,ENERGY_MAX); GS.energyFlash=.5;
       for(let rr=r-1;rr<=r+1;rr++)for(let cc=c-1;cc<=c+1;cc++){ if(inGrid(cc,rr)&&GS.board[rr][cc]&&!(cc===c&&rr===r)&&GS.board[rr][cc].t!==S){ makeHazard(GS.board[rr][cc],HUSK); } }
@@ -1256,15 +1342,18 @@ function updateHazards(){
 // Beloning bij het opruimen van een risico-element (wordt aangeroepen vlak voordat de cel verdwijnt)
 function harvestHazard(c,r,cell){
   const px=cX(c)+T/2, py=cY(r)+T/2;
-  if(cell.t===PZ){ flyCoins(px,py,400,'#c6ff3d'); addText(px,py-24,'🦠 PURGED!','#c6ff3d',34); burst(px,py,'#c6ff3d',26); fxRing(px,py,'#c6ff3d',T*1.4); boom(1.1); }
+  if(cell.t===PZ){ flyCoins(px,py,400,'#ff4f8b'); addText(px,py-24,'🦠 PURGED!','#c6ff3d',34); burst(px,py,'#c6ff3d',26); fxRing(px,py,'#c6ff3d',T*1.4); boom(1.1); }
   else if(cell.t===BH){ const m=cell.mass||1; const pay=Math.round(((cell.bank||0)*3+120)*m); flyCoins(px,py,pay,'#ffd21f');
     addText(px,py-24,'🕳 HARVEST ×'+m,'#e9dcff',36+m*2); fxRing(px,py,'#b48cff',T*(1+m*0.3)); for(let i=0;i<m;i++) burst(px,py,i%2?'#ffd21f':'#b48cff',10); boom(1+m*0.12); hitstop(0.05+m*0.01); if(m>=6) flashScreen('#b48cff',0.4); }
   else if(cell.t===CORE){ const left=Math.max(1,cell.timer||1); const pay=150*left+250; flyCoins(px,py,pay,'#ff8a00'); const eg=2+left;
     GS.energy=clamp(GS.energy+eg,0,ENERGY_MAX); addText(px,py-24,'☢ DEFUSED ×'+left+'  +'+eg+'⚡','#ffd29a',32); fxRing(px,py,'#ff8a00',T*1.8); burst(px,py,'#ffd21f',24); boom(1.2); }
   else if(cell.t===HUSK){ flyCoins(px,py,15,'#aab'); burst(px,py,'#7b8494',8); }
+  else if(cell.t===LEECH){ const back=(cell.stolen||0)*2; flyCoins(px,py,300,'#ff4a6a'); if(back) energyGain(back,px,py); addText(px,py-24,'🩸 LEECH SQUASHED','#ff6a8a',32); burst(px,py,'#d0204a',24); boom(1); }
+  else if(cell.t===GLITCH){ flyCoins(px,py,600,'#3dffd8'); addText(px,py-24,'📺 GLITCH PURGED','#3dffd8',32); burst(px,py,'#3dffd8',24); fxRing(px,py,'#3dffd8',T*1.5); boom(1.1); }
 }
 function destroyOne(c,r,col, fly){
   const cell=GS.board[r][c]; if(!cell) return;
+  if(cell.t===SAVE) return;
   if(isHazard(cell)){ harvestHazard(c,r,cell); GS.board[r][c]=null; return; }
   const bx=cX(c)+T/2, by=cY(r)+T/2; burst(bx,by,col||ECOL[cell.t],10);
   if(fly) { GS.moveEarned+=1; flyCoins(bx,by,ELEM_VAL[cell.t],'#ffe98a'); GS.energy=clamp(Math.round(GS.energy+1),0,ENERGY_MAX); }
@@ -1335,7 +1424,7 @@ function doStep(){
   if(groups.length){
     GS.comboChain++;
     if(GS.comboChain>1){
-      bgShock(['#7df9ff','#5dff3a','#ffd21f','#ff7a1f','#ff2d78','#c26bff'][Math.min(5,GS.comboChain-2)]);
+      bgShock(['#7df9ff','#5dff3a','#ffd21f','#ff7a1f','#ff2d78','#c26bff'][Math.min(5,GS.comboChain-2)]); addOD(3);
       GS.multToastVal=cascadeMultiplier(GS.comboChain); GS.multToastT=0; GS.vaultPulse=Math.min(1.5, GS.vaultPulse+0.3); sfx.mult(GS.comboChain-1);
       let comboText = ''; let comboColor = '#ffffff';
       if(GS.comboChain===2) { comboText='GREAT!'; comboColor='#5dff3a'; }
@@ -1352,7 +1441,7 @@ function doStep(){
       if(g.cells.length>=REACT_MIN_GROUP) GS.bigChainElems.add(g.t); 
       for(const [c,r] of g.cells){ rm.add(key(c,r)); matched.add(key(c,r)); } }
 
-    mem.currentCreations = planCreations(groups);
+    mem.currentCreations = [];
     GS.matchFlashRm = new Set([...rm]); GS.matchFlashT = MATCH_FLASH_DUR; GS.state=STATES.MATCH_FLASH;
     mem.currentGroups = groups; mem.currentGid = gid; mem.currentMega5 = mega5; mem.currentMatched = matched;
   }
@@ -1468,10 +1557,10 @@ function processRemovals() {
         hintOnce('star','★ A Star appeared! It activates next turn as a Wildcard. Combine it for massive effects!');
       }
     }
-    if(GS.comboChain>=10&&GS.comboChain<JACKPOT_CASCADE&&!GS.hyper&&!GS.hyperThisChain&&!GS.hyperPending&&featureOn('hyper')) GS.hyperPending=true;
 
     for(const k of matched){ const [c,r]=k.split(',').map(Number);
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nc=c+dx,nr=r+dy; if(inGrid(nc,nr)&&isHazard(GS.board[nr][nc])) rm.add(key(nc,nr)); } }
+    applyElementEffects(groups, rm);
     const sizeBonus = {};
     for(const g of groups){
       const bonus = 1 + 0.15 * Math.max(0, g.cells.length - 3);
@@ -1482,10 +1571,11 @@ function processRemovals() {
 
     for(const k of rm){
       const [c,r]=k.split(',').map(Number); const cell=GS.board[r][c]; if(!cell) continue;
-      if(isHazard(cell)){ harvestHazard(c,r,cell); GS.board[r][c]=null; removedN++; continue; }
-      if(cell.gold) goldN++; if(cell.t===E) electricN++; if(cell.t===V) voidN++; if(cell.t===I) iceN++;
+      if(cell.t===SAVE){ saveProgress(c,r); GS.board[r][c]=null; removedN++; continue; }
+      if(isHazard(cell)){ harvestHazard(c,r,cell); addOD(10); GS.board[r][c]=null; removedN++; continue; }
+      if(cell.gold) goldN++; if(cell.t===E) electricN++; if(cell.t===VX) voidN++; if(cell.t===I) iceN++;
       const bx=cX(c)+T/2, by=cY(r)+T/2; coinSrcX+=bx; coinSrcY+=by; coinSrcN++;
-      earned += (ELEM_VAL[cell.t] * (cell.gold? goldMult() : 1)) * mult * (sizeBonus[k] || 1) * megaComboMult;
+      earned += (ELEM_VAL[cell.t] * (cell.gold? goldMult() : 1) * (cell.irr>0?2:1)) * mult * (sizeBonus[k] || 1) * megaComboMult;
 
       if(cell.mega){ burst(bx,by,ECOL[cell.t],28); fxRing(bx,by,ECOL[cell.t],T*0.8);
       } else if(cell.t===6){ burst(bx,by,'#ffffff',30); fxRing(bx,by,'#ffffff',T*1.2);
@@ -1521,7 +1611,7 @@ function processRemovals() {
         const eGainVoid=voidN*2;
         GS.energy=clamp(Math.round(GS.energy+eGainVoid),0,ENERGY_MAX);
         if(coinSrcN&&eGainVoid>0) addText(coinSrcX/coinSrcN, coinSrcY/coinSrcN-34, '+'+eGainVoid+' ⚡', '#9d00ff');
-      } else if(isDirectPenalty){
+      } else if(false){
         const costMult = hasRelic('over') ? 2 : 1;
         const eLost=Math.round(voidN*VOID_ENERGY_COST*costMult*hazardScale());
         GS.energy=clamp(Math.round(GS.energy-eLost),0,ENERGY_MAX);
@@ -1531,9 +1621,254 @@ function processRemovals() {
     if(goldN) addText(GX+GW/2,GY+GH/3,'GOLD ×'+goldMult()+'!','#ffd21f');
     GS.turnRemovedTotal+=removedN; GS.turnBestCombo=Math.max(GS.turnBestCombo,GS.comboChain); GS.runBestCombo=Math.max(GS.runBestCombo||0,GS.comboChain);
 
-    if(GS.comboChain>=JACKPOT_CASCADE&&!GS.jackpotArmed){ GS.jackpotArmed=true; triggerJackpot(); return; }
     gravity(); GS.state=STATES.COIN_FLIGHT; 
 }
+
+/* ---------------------------------------------------------------------
+ * ELEMENT-EFFECTEN: 3 = munten, 4 = klein, 5 = groot, 6+ of L/T = enorm.
+ * FUSIE (optie A): twee effect-matches (4+) van verschillende elementen in dezelfde zet smelten samen.
+ * ------------------------------------------------------------------- */
+const ELEMENT_SET=new Set([BOLT,FIRE,ICE,WAVE,COIN,VX,RAD]);
+const TIER_NAME=['','','',''];
+function groupInfo(g){
+  const set=new Set(g.cells.map(([c,r])=>key(c,r))); let maxRun=0;
+  for(const [c,r] of g.cells){ let h=1; while(set.has(key(c+h,r))) h++; let v=1; while(set.has(key(c,r+v))) v++; maxRun=Math.max(maxRun,h,v); }
+  let sx=0,sy=0; for(const [c,r] of g.cells){ sx+=c; sy+=r; } const mx=sx/g.cells.length, my=sy/g.cells.length;
+  let best=g.cells[0], bd=1e9; for(const p of g.cells){ const d=Math.hypot(p[0]-mx,p[1]-my); if(d<bd){ bd=d; best=p; } }
+  const horiz=g.cells.every(([c,r])=>r===g.cells[0][1]);
+  const n=g.cells.length; let tier = (n>=6||(n>=5&&maxRun<5)) ? 3 : (n>=5 ? 2 : (n>=4 ? 1 : 0));
+  return {t:g.t, n, tier, c:best[0], r:best[1], horiz, cells:g.cells};
+}
+function hazardCells(includeHusk){ const out=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&(cl.t===PZ||cl.t===BH||cl.t===CORE||cl.t===LEECH||cl.t===GLITCH||(includeHusk&&cl.t===HUSK))) out.push([c,r]); } return out; }
+function freezeHazards(turns){ for(const [c,r] of hazardCells(false)){ const cl=GS.board[r][c]; cl.frozen=Math.max(cl.frozen||0,turns+(hasRelic('cryo')?2:0)); fxFrost(cX(c)+T/2,cY(r)+T/2); } GS.freezeAll=Math.max(GS.freezeAll||0,turns); }
+function makeGold(n,exclude){ const pool=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&ELEMENT_SET.has(cl.t)&&!cl.gold&&!(exclude&&exclude.has(key(c,r)))) pool.push([c,r]); }
+  for(let i=0;i<n&&pool.length;i++){ const [c,r]=pool.splice(rnd(pool.length),1)[0]; GS.board[r][c].gold=true; burst(cX(c)+T/2,cY(r)+T/2,'#ffd21f',8); fxRing(cX(c)+T/2,cY(r)+T/2,'#ffd21f',T*.6); } }
+function zapRandom(rm,n,fromX,fromY,col,preferHazards){
+  const pool=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(GS.board[r][c]&&!rm.has(key(c,r))&&GS.board[r][c].t!==SAVE) pool.push([c,r]);
+  const hz=preferHazards?hazardCells(false).filter(([c,r])=>!rm.has(key(c,r))):[];
+  const pts=[[fromX,fromY]];
+  for(let i=0;i<n;i++){ let p=hz.length?hz.shift():(pool.length?pool.splice(rnd(pool.length),1)[0]:null); if(!p) break; rm.add(key(p[0],p[1])); pts.push([cX(p[0])+T/2,cY(p[1])+T/2]); }
+  fxChain(pts,col||'#fff36a'); }
+function energyGain(n,x,y){ GS.energy=clamp(GS.energy+n,0,ENERGY_MAX); addText(x,y-40,'+'+n+' ⚡','#7df9ff',28); for(let i=0;i<Math.min(8,n);i++) fxOrb(x,y); }
+function irradiate(rm,c0,r0,n){ const pool=[]; for(let r=r0-2;r<=r0+2;r++)for(let c=c0-2;c<=c0+2;c++) if(inGrid(c,r)&&GS.board[r][c]&&ELEMENT_SET.has(GS.board[r][c].t)&&!rm.has(key(c,r))) pool.push([c,r]);
+  for(let i=0;i<n&&pool.length;i++){ const [c,r]=pool.splice(rnd(pool.length),1)[0]; GS.board[r][c].irr=3; burst(cX(c)+T/2,cY(r)+T/2,'#7dff2a',8); }
+  for(const [c,r] of hazardCells(false)){ if(Math.abs(c-c0)<=2&&Math.abs(r-r0)<=2){ const cl=GS.board[r][c]; if(cl.t===PZ) rm.add(key(c,r)); } } }
+function mostWantedElement(){ const cnt={}; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&ELEMENT_SET.has(cl.t)) cnt[cl.t]=(cnt[cl.t]||0)+1; } let best=BOLT,bv=-1; for(const k in cnt){ if(cnt[k]>bv){ bv=cnt[k]; best=+k; } } return best; }
+function mutate(rm,c0,r0,n,to){ const pool=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&ELEMENT_SET.has(cl.t)&&cl.t!==to&&!rm.has(key(c,r))) pool.push([c,r,Math.hypot(c-c0,r-r0)]); }
+  pool.sort((a,b)=>a[2]-b[2]); for(let i=0;i<n&&i<pool.length;i++){ const [c,r]=pool[i]; GS.board[r][c].t=to; fxRing(cX(c)+T/2,cY(r)+T/2,'#7dff2a',T*.7); burst(cX(c)+T/2,cY(r)+T/2,ECOL[to],8); } }
+function fxNuke(x,y){ fxRing(x,y,'#ffffff',T*4); fxRing(x,y,'#7dff2a',T*3); fxImplode(x,y); for(let i=0;i<3;i++) burst(x,y,['#7dff2a','#ffe94a','#ffffff'][i],30);
+  for(let i=0;i<24;i++){ const p=PART_POOL.acquire(); if(!p) break; p.x=x+(Math.random()-.5)*40; p.y=y; p.vx=(Math.random()-.5)*160; p.vy=-500-Math.random()*400; p.col=i%2?'#c8ff8a':'#ffe94a'; p.life=.9; p.t=0; p.s=8+Math.random()*8; p.streak=false; }
+  flashScreen('#c8ff8a',0.7); boom(2.6); GS.shake=26; GS.shakeSpecial=true; }
+
+function applyEffect(e,rm){
+  let tier=e.tier; if(GS.hyper) tier=Math.min(3,tier+1); if(tier<=0) return;
+  if(hasRelic('stellar')&&tier===1&&e.t!==BOLT) tier=1;
+  const px=cX(e.c)+T/2, py=cY(e.r)+T/2; const col=ECOL[e.t];
+  const label=(nm)=>{ addText(px,py-30,nm,col,tier===3?44:(tier===2?34:26)); fxRing(px,py,col,T*(1+tier*0.8)); bgShock(col); };
+  addOD([0,8,15,25][tier]); bossHit([0,1,2,4][tier],px,py,col);
+  switch(e.t){
+    case BOLT:
+      if(tier===1){ zapRandom(rm,3,px,py,'#fff36a',false); energyGain(2,px,py); label('⚡ SPARKS'); }
+      else if(tier===2){ zapRandom(rm,8,px,py,'#fff36a',true); energyGain(5,px,py); label('⚡ CHAIN LIGHTNING'); sfx.laser(); }
+      else { zapRandom(rm,16,px,py,'#ffffff',true); energyGain(ENERGY_MAX,px,py); label('⚡ STORM'); sfx.laser(); flashScreen('#ffe94a',0.4); }
+      for(const [c,r] of hazardCells(false)) if(GS.board[r][c].t===LEECH) rm.add(key(c,r));
+      break;
+    case FIRE:
+      if(tier===1){ collectArea(rm,e.c,e.r,1); label('🔥 BLAST'); boom(1.2); }
+      else if(tier===2){ collectArea(rm,e.c,e.r,2); label('🔥 BIG BLAST'); boom(1.8); }
+      else { lineCells(rm,0,e.r,1,0); lineCells(rm,e.c,0,0,1); collectArea(rm,e.c,e.r,1); fxLaser(GX,py,GX+GW,py,'#ff4a30'); fxLaser(px,GY,px,GY+GH,'#ff4a30'); label('🔥 INFERNO'); boom(2.2); flashScreen('#ff4a30',0.4); }
+      for(let i=0;i<tier;i++) burst(px,py,['#ff4a30','#ffb020','#ffe94a'][i],24); GS.shake=Math.max(GS.shake,6+tier*5); break;
+    case ICE:
+      collectArea(rm,e.c,e.r,1); for(let r=e.r-1;r<=e.r+1;r++)for(let c=e.c-1;c<=e.c+1;c++) if(inGrid(c,r)) fxFrost(cX(c)+T/2,cY(r)+T/2);
+      if(tier===1){ freezeHazards(2); label('❄ FREEZE'); }
+      else if(tier===2){ freezeHazards(4); GS.freeMoves=Math.max(GS.freeMoves||0,1); label('❄ DEEP FREEZE · FREE MOVE'); }
+      else { freezeHazards(6); makeGold(8,rm); GS.freeMoves=Math.max(GS.freeMoves||0,2); label('❄ ICE AGE'); flashScreen('#bdf3ff',0.4); }
+      coolLava(rm); sfx.freeze(); break;
+    case WAVE:
+      if(tier===1){ const half=Math.floor(COLS/4); if(e.horiz){ for(let c=e.c-half;c<=e.c+half;c++) if(inGrid(c,e.r)&&GS.board[e.r][c]) rm.add(key(c,e.r)); } else { for(let r=e.r-2;r<=e.r+2;r++) if(inGrid(e.c,r)&&GS.board[r][e.c]) rm.add(key(e.c,r)); } label('🌊 SPLASH'); }
+      else if(tier===2){ if(e.horiz) lineCells(rm,0,e.r,1,0); else lineCells(rm,e.c,0,0,1); label('🌊 WAVE'); }
+      else { lineCells(rm,0,e.r,1,0); lineCells(rm,e.c,0,0,1); for(const [c,r] of hazardCells(true)) if(GS.board[r][c].t===HUSK) rm.add(key(c,r)); label('🌊 TSUNAMI'); }
+      if(e.horiz||tier===3) fxWaveRow(e.r); if(!e.horiz||tier===3) fxLaser(px,GY,px,GY+GH,'#3b82ff');
+      clearFogNear(e.c,e.r,tier); clearLavaNear(rm,e.r); boom(1.2); break;
+    case COIN:
+      if(tier===1){ makeGold(3,rm); label('🪙 GOLD'); }
+      else if(tier===2){ makeGold(6,rm); label('🪙 TREASURE'); }
+      else { GS.turnCoinMult=3; makeGold(6,rm); label('🪙 GOLD RUSH ×3'); flashScreen('#ffb020',0.4); }
+      tone(900,1800,.25,'triangle',.12); break;
+    case VX:
+      if(tier===1){ collectArea(rm,e.c,e.r,1); label('🌀 PULL'); }
+      else if(tier===2){ collectRadius(rm,e.c,e.r,2.3); label('🌀 VORTEX'); }
+      else { collectRadius(rm,e.c,e.r,2.3); for(const p of hazardCells(false)) rm.add(key(p[0],p[1])); label('🌀 SINGULARITY'); }
+      for(const k of rm){ const [c,r]=k.split(',').map(Number); fxSuck(cX(c)+T/2,cY(r)+T/2,px,py); }
+      fxImplode(px,py,0.6+tier*0.3); clearFogNear(e.c,e.r,tier); boom(1.4); break;
+    case RAD:
+      if(tier===1){ irradiate(rm,e.c,e.r,4); label('☢ RADIATION'); }
+      else if(tier===2){ mutate(rm,e.c,e.r,8,mostWantedElement()); label('☢ MUTATION'); }
+      else { collectRadius(rm,e.c,e.r,3); label('☢ NUKE'); fxNuke(px,py); }
+      break;
+  }
+  hitstop(0.03+tier*0.03);
+}
+
+const FUSIONS=[
+  {id:'0,1', n:'Plasma Cross',    col:'#ff4fa0', ops:['diag','row'],              d:'Plasma lances burn both diagonals and the row.'},
+  {id:'0,2', n:'Cryo Shock',      col:'#bdf3ff', ops:['freeze4','chain10'],       d:'Freezes every hazard and lightning hunts them down.'},
+  {id:'0,3', n:'Storm Surge',     col:'#5ab0ff', ops:['rowcolA','rowcolB'],       d:'Electrified water floods both rows and columns.'},
+  {id:'0,4', n:'Golden Circuit',  col:'#ffd21f', ops:['gold8','energy10'],        d:'8 tiles turn gold and +10 ⚡.'},
+  {id:'0,5', n:'Ion Vortex',      col:'#e0a0ff', ops:['allType:0','energyFull'],  d:'Pulls every Bolt off the board — energy full.'},
+  {id:'0,7', n:'Fusion Reactor',  col:'#b6ff4a', ops:['energyFull','free3','radius2'], d:'Energy full and your next 3 moves are free.'},
+  {id:'1,2', n:'Steam Geyser',    col:'#e8fbff', ops:['area2','energy6','husks'], d:'5×5 superheated steam, +6 ⚡, Husks melt.'},
+  {id:'1,3', n:'Boiling Sea',     col:'#ff8a6a', ops:['bottom3','husks'],         d:'The bottom three rows boil away.'},
+  {id:'1,4', n:'Molten Gold',     col:'#ffb020', ops:['gold10','area1'],          d:'10 tiles melt into gold.'},
+  {id:'1,5', n:'Firestorm',       col:'#ff6a3a', ops:['radius3'],                 d:'A spinning firestorm clears everything within 3.'},
+  {id:'1,7', n:'Meltdown Nova',   col:'#c8ff4a', ops:['radius4','nuke'],          d:'A nuclear fireball with radius 4.'},
+  {id:'2,3', n:'Glacier',         col:'#9ee8ff', ops:['freeze5','husks','rows3'], d:'Hazards frozen 5 turns; three rows shatter.'},
+  {id:'2,4', n:'Golden Frost',    col:'#ffe27a', ops:['gold10','freeze3'],        d:'10 tiles turn gold; hazards freeze 3 turns.'},
+  {id:'2,5', n:'Blizzard Spiral', col:'#d6f6ff', ops:['allType:2','radius2'],     d:'Every Ice tile spirals away.'},
+  {id:'2,7', n:'Cryo Mutation',   col:'#a0ffe0', ops:['hazToCoin','freeze3'],     d:'Every hazard mutates into a Coin.'},
+  {id:'3,4', n:'Treasure Tide',   col:'#ffd27a', ops:['allType:4','coin3'],       d:'Every Coin washes into the vault — coins ×3 this move.'},
+  {id:'3,5', n:'Maelstrom',       col:'#4f7bff', ops:['radius3','husks'],         d:'A whirlpool swallows everything within 3.'},
+  {id:'3,7', n:'Toxic Tide',      col:'#7dff9a', ops:['bottom3','killVirus','husks'], d:'Washes the bottom rows and every Virus away.'},
+  {id:'4,5', n:'Black Market',    col:'#ffcc66', ops:['allType:4','vault2'],      d:'All Coins vanish — the vault doubles.'},
+  {id:'4,7', n:'Alchemy',         col:'#e8ff6a', ops:['toCoin12'],                d:'12 tiles transmute into Coins.'},
+  {id:'5,7', n:'Event Horizon',   col:'#b48cff', ops:['radius3','pullHazards'],   d:'Everything within 3 collapses — hazards pulled in.'},
+  {id:'same',n:'Overload',        col:'#ffffff', ops:['rows3','cols3'],           d:'Two big matches of one element: 3 rows and 3 columns explode.'},
+];
+let fusionsFound=new Set(JSON.parse(store.get('rf_fusions2')||'[]'));
+function fusionDef(a,b){ if(a===b) return FUSIONS.find(f=>f.id==='same'); return FUSIONS.find(f=>f.id===Math.min(a,b)+','+Math.max(a,b)); }
+function applyFusion(A,B,rm){
+  const def=fusionDef(A.t,B.t); if(!def) return false;
+  const ax=cX(A.c)+T/2, ay=cY(A.r)+T/2, bx=cX(B.c)+T/2, by=cY(B.r)+T/2; const mx=(ax+bx)/2, my=(ay+by)/2;
+  const mc=clamp(Math.round((A.c+B.c)/2),0,COLS-1), mr=clamp(Math.round((A.r+B.r)/2),0,ROWS-1);
+  fxFuseLink(ax,ay,bx,by,def.col);
+  for(const op of def.ops){
+    const [nm,arg]=op.split(':');
+    if(nm==='diag'){ for(const [dc,dr] of [[1,1],[-1,-1],[1,-1],[-1,1]]){ lineCells(rm,mc,mr,dc,dr); fxLaser(mx,my,mx+dc*GW,my+dr*GW,def.col); } }
+    else if(nm==='row') { lineCells(rm,0,mr,1,0); fxLaser(GX,my,GX+GW,my,def.col); }
+    else if(nm==='rowcolA'||nm==='rowcolB'){ const P=nm==='rowcolA'?A:B; lineCells(rm,0,P.r,1,0); lineCells(rm,P.c,0,0,1); fxLaser(GX,cY(P.r)+T/2,GX+GW,cY(P.r)+T/2,def.col); fxLaser(cX(P.c)+T/2,GY,cX(P.c)+T/2,GY+GH,def.col); }
+    else if(nm==='rows3'||nm==='cols3'){ for(let d=-1;d<=1;d++){ if(nm==='rows3'){ const rr=clamp(mr+d,0,ROWS-1); lineCells(rm,0,rr,1,0); fxLaser(GX,cY(rr)+T/2,GX+GW,cY(rr)+T/2,def.col); } else { const cc=clamp(mc+d,0,COLS-1); lineCells(rm,cc,0,0,1); fxLaser(cX(cc)+T/2,GY,cX(cc)+T/2,GY+GH,def.col); } } }
+    else if(nm.startsWith('area')){ collectArea(rm,mc,mr,+nm.slice(4)); }
+    else if(nm.startsWith('radius')){ collectRadius(rm,mc,mr,+nm.slice(6)+0.3); for(const k of rm){ const [c,r]=k.split(',').map(Number); fxSuck(cX(c)+T/2,cY(r)+T/2,mx,my); } }
+    else if(nm==='bottom3'){ for(let r=Math.max(0,ROWS-3);r<ROWS;r++) lineCells(rm,0,r,1,0); fxWave(ROWS-3); }
+    else if(nm.startsWith('gold')){ makeGold(+nm.slice(4),rm); }
+    else if(nm.startsWith('energy')){ if(nm==='energyFull') energyGain(ENERGY_MAX,mx,my); else energyGain(+nm.slice(6),mx,my); }
+    else if(nm.startsWith('free')){ GS.freeMoves=Math.max(GS.freeMoves||0,+nm.slice(4)); addText(mx,my+40,'FREE MOVES ×'+nm.slice(4),'#b6ff4a',28); }
+    else if(nm.startsWith('freeze')){ freezeHazards(+nm.slice(6)); coolLava(rm); }
+    else if(nm.startsWith('chain')){ zapRandom(rm,+nm.slice(5),mx,my,def.col,true); }
+    else if(nm==='husks'){ for(const [c,r] of hazardCells(true)) if(GS.board[r][c].t===HUSK) rm.add(key(c,r)); GS.lavas=[]; }
+    else if(nm==='allType'){ const t=+arg; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(GS.board[r][c]&&GS.board[r][c].t===t){ rm.add(key(c,r)); fxSuck(cX(c)+T/2,cY(r)+T/2,mx,my); } }
+    else if(nm==='hazToCoin'){ for(const [c,r] of hazardCells(true)){ const cl=GS.board[r][c]; cl.t=COIN; cl.frozen=0; cl.gold=true; fxRing(cX(c)+T/2,cY(r)+T/2,'#ffb020',T); } }
+    else if(nm==='coin3'){ GS.turnCoinMult=3; }
+    else if(nm==='vault2'){ GS.vaultCoins*=2; GS.vaultPulse=2; GS.vaultFlash=1; addText(VAULT_X,VAULT_Y-90,'VAULT ×2','#ffd21f',36); }
+    else if(nm==='toCoin12'){ mutate(rm,mc,mr,12,COIN); }
+    else if(nm==='killVirus'){ for(const [c,r] of hazardCells(false)) if(GS.board[r][c].t===PZ) rm.add(key(c,r)); }
+    else if(nm==='pullHazards'){ for(const [c,r] of hazardCells(false)){ rm.add(key(c,r)); fxSuck(cX(c)+T/2,cY(r)+T/2,mx,my); } }
+    else if(nm==='nuke'){ fxNuke(mx,my); }
+  }
+  clearFogNear(mc,mr,3); bossHit(5,mx,my,def.col); addOD(30);
+  GS.turnCoinMult=Math.max(GS.turnCoinMult||1,2);
+  addText(mx,my-10,'✦ '+def.n.toUpperCase()+' ✦',def.col,46); fxRing(mx,my,def.col,T*3); bgShock(def.col); bgShock('#ffffff');
+  hitstop(0.14); boom(1.8); GS.shake=Math.max(GS.shake,16); GS.shakeSpecial=true; GS.timeScale=Math.min(GS.timeScale,0.3);
+  if(!fusionsFound.has(def.id)){ fusionsFound.add(def.id); store.set('rf_fusions2',JSON.stringify([...fusionsFound]));
+    showPopup('✨ NEW FUSION · '+fusionsFound.size+'/'+FUSIONS.length, def.n+' — '+def.d, def.col); sfx.unlock(); }
+  return true;
+}
+function applyElementEffects(groups,rm){
+  const effs=[]; for(const g of groups){ if(!ELEMENT_SET.has(g.t)) continue; const e=groupInfo(g); if(e.tier>=1||GS.hyper) effs.push(e); }
+  if(!effs.length) return;
+  const big=effs.filter(e=>e.tier>=1);
+  if(featureOn('fusion')&&!GS.fusedThisTurn){
+    let A=null,B=null;
+    if(big.length>=2){ A=big[0]; B=big.find(e=>e!==A&&e.t!==A.t)||big[1]; }
+    else if(big.length===1&&GS.turnFx&&GS.turnFx.length){ const prev=GS.turnFx.find(p=>p.t!==big[0].t); if(prev){ A=prev; B=big[0]; } }
+    if(A&&B){ GS.fusedThisTurn=true; applyFusion(A,B,rm); for(const e of effs){ if(e!==A&&e!==B) applyEffect(e,rm); } GS.turnFx=(GS.turnFx||[]).concat(big); return; }
+  }
+  for(const e of effs) applyEffect(e,rm);
+  GS.turnFx=(GS.turnFx||[]).concat(big);
+}
+function fxFuseLink(ax,ay,bx,by,col){ const f=FX_POOL.acquire(); if(!f) return; f.k='fuselink'; f.ax=ax; f.ay=ay; f.bx=bx; f.by=by; f.col=col; f.t=0; f.d=0.5; }
+function fxWaveRow(r){ const f=FX_POOL.acquire(); if(!f) return; f.k='wave'; f.y0=cY(r); f.y1=cY(r)+T; f.t=0; f.d=0.5; }
+
+/* ---------------------------------------------------------------------
+ * OVERDRIVE + JACKPOT-ROL: vul de meter met je eigen acties; vol = 6 zetten ×3 munten en effecten +1 niveau.
+ * Aan het eind draait een jackpotrol over alles wat je tijdens Overdrive verdiende.
+ * ------------------------------------------------------------------- */
+const OD_MOVES=6;
+function addOD(n){ if(GS.hyper||GS.tut.active) return; GS.od=Math.min(100,(GS.od||0)+n*(hasRelic('stellar')?1.5:1)); if(GS.od>=100) GS.odReady=true; }
+function startOverdrive(){
+  GS.hyper=true; GS.hyperMoves=OD_MOVES; GS.odEarn=0; GS.od=0; GS.odReady=false;
+  showPopup('🚀 OVERDRIVE!', 'Next '+OD_MOVES+' moves: all coins ×3 and every match is one tier stronger. A jackpot roll waits at the end!', '#ff2d78');
+  boom(1.8); GS.shake=14; GS.shakeSpecial=true; flashScreen('#ff2d78',0.5); bgShock('#ff2d78'); sfx.ready();
+}
+const ROLL_TABLE=[[2,40],[3,30],[5,18],[10,9],[25,3]];
+function startJackpotRoll(){
+  let tot=0; for(const [,w] of ROLL_TABLE) tot+=w; let r=Math.random()*tot, mult=2; for(const [m,w] of ROLL_TABLE){ if(r<w){ mult=m; break; } r-=w; }
+  GS.roll={t:0, mult, earn:Math.max(500,Math.round(GS.odEarn||0)), done:false}; GS.state=STATES.ROLL; sfx.charge();
+}
+function updateRoll(dt){
+  const R=GS.roll; R.t+=dt;
+  if(!R.done && Math.floor(R.t*14)!==Math.floor((R.t-dt)*14)) tone(600+Math.random()*600,0,.04,'square',.06);
+  if(!R.done && R.t>=2.0){ R.done=true; const bonus=R.earn*(R.mult-1);
+    GS.vaultCoins+=bonus; GS.vaultPulse=2; GS.vaultFlash=1; fxRing(CW/2,CH/2,'#ffd21f',GW*0.6); bgShock('#ffd21f');
+    if(R.mult>=10){ sfx.jackpot(); flashScreen('#ffd21f',0.9); GS.shake=24; GS.shakeSpecial=true; } else { sfx.unlock(); flashScreen('#ffd21f',0.35); }
+    for(let i=0;i<8;i++) burst(CW/2+(Math.random()-.5)*300,CH/2+(Math.random()-.5)*200,i%2?'#ffd21f':'#ffffff',18); }
+  if(R.t>=3.4){ GS.roll=null; GS.state=STATES.VAULT_PAYOUT; GS.afterPayoutIdle=true; }
+}
+
+/* ---------------------------------------------------------------------
+ * SAVE CORE: verschijnt af en toe, alleen te raken met effecten. Geraakt = voortgang opgeslagen.
+ * ------------------------------------------------------------------- */
+function spawnSaveCore(){
+  const cand=plainCells(); if(!cand.length) return; const [c,r]=cand[rnd(cand.length)]; const cl=GS.board[r][c];
+  cl.t=SAVE; cl.life=8; cl.gold=false; cl.mega=false; cl.bomb=false; cl.irr=0;
+  const px=cX(c)+T/2, py=cY(r)+T/2; fxRing(px,py,'#7df9ff',T*1.8); burst(px,py,'#7df9ff',20); addText(px,py-34,'💾 SAVE CORE','#7df9ff',30); sfx.ready();
+  hintOnce('save','💾 A SAVE CORE appeared! It can’t be matched — hit it with an effect (a 4+ match, fusion…) before the dots run out to save your progress.');
+}
+function saveProgress(c,r){
+  const data={score:Math.floor(GS.score+GS.vaultCoins), relics:[...GS.relics], level:currentLevel(), adrenalineCharges:GS.adrenalineCharges, relicLevelBand:GS.relicLevelBand, at:Date.now()};
+  store.set('rf_save',JSON.stringify(data));
+  const px=cX(c)+T/2, py=cY(r)+T/2; fxRing(px,py,'#7df9ff',T*3); fxRing(px,py,'#ffffff',T*2); for(let i=0;i<3;i++) burst(px,py,['#7df9ff','#ffffff','#2bd6ff'][i],24);
+  addText(CW/2,GY+GH*0.45,'💾 PROGRESS SAVED','#7df9ff',52); flashScreen('#7df9ff',0.45); hitstop(0.12); sfx.unlock(); bgShock('#7df9ff');
+  toast('💾 Saved at level '+data.level+' · '+data.score.toLocaleString('en-US')+' coins');
+}
+function loadSave(){ try{ return JSON.parse(store.get('rf_save')||'null'); }catch(e){ return null; } }
+
+/* ---------------------------------------------------------------------
+ * BOSS: elke 5 levels vanaf 10. Alleen effecten doen schade; om de 3 zetten valt hij aan.
+ * ------------------------------------------------------------------- */
+const BOSS_NAMES=['MOLOCH','VORAX','THE HOLLOW KING','NULLMAW','OMEGA REACTOR'];
+function spawnBoss(lvl){ const idx=Math.max(0,Math.floor((lvl-10)/5)); const hp=12+6*idx;
+  GS.boss={hp,max:hp,name:BOSS_NAMES[idx%BOSS_NAMES.length],idx,timer:3,hurt:0,atk:0};
+  showPopup('👾 BOSS · '+GS.boss.name, 'Only effects (4+ matches, fusions) hurt it. It attacks every 3 moves. Defeat it for a JACKPOT and a free Relic!', '#ff3d7a'); boom(2.2); GS.shake=20; GS.shakeSpecial=true; }
+function bossHit(dmg,x,y,col){ const B=GS.boss; if(!B||dmg<=0) return; B.hp-=dmg; B.hurt=1; const f=FX_POOL.acquire(); if(f){ f.k='bossShot'; f.x0=x; f.y0=y; f.col=col||'#fff'; f.t=0; f.d=0.35; }
+  if(B.hp<=0){ const pay=4000*(B.idx+1); GS.boss=null; flyCoins(CW/2,L.bannerY,pay,'#ffd21f'); showPopup('🏆 BOSS DEFEATED', B.name+' is destroyed! Jackpot paid and a free Relic awaits.', '#ffd21f'); GS.pendingRelicOffer=true;
+    flashScreen('#ffd21f',0.8); boom(2.6); GS.shake=26; GS.shakeSpecial=true; for(let i=0;i<10;i++) burst(GX+Math.random()*GW,GY+Math.random()*GH*0.5,i%2?'#ffd21f':'#ff3d7a',20); } }
+function bossTurn(){ const B=GS.boss; if(!B) return; if((GS.freezeAll||0)>0) return; B.timer--; if(B.timer>0) return; B.timer=3; B.atk=1;
+  const kind=rnd(3); const bx=CW/2, by=L.bannerY;
+  if(kind===0){ const cand=plainCells(); for(let i=0;i<3&&cand.length;i++){ const [c,r]=cand.splice(rnd(cand.length),1)[0]; makeHazard(GS.board[r][c],HUSK); fxLaser(bx,by,cX(c)+T/2,cY(r)+T/2,'#ff3d7a'); } addText(CW/2,GY+40,B.name+' SPITS HUSKS','#ff3d7a',28); }
+  else if(kind===1){ const loss=Math.round(4*hazardScale()); GS.energy=clamp(GS.energy-loss,0,ENERGY_MAX); GS.energyFlash=.5; addText(CW/2,GY+40,B.name+' DRAINS −'+loss+' ⚡','#ff3d7a',28); }
+  else { const cand=plainCells(); if(cand.length){ const [c,r]=cand[rnd(cand.length)]; makeHazard(GS.board[r][c],PZ); fxLaser(bx,by,cX(c)+T/2,cY(r)+T/2,'#ff3d7a'); addText(CW/2,GY+40,B.name+' INFECTS','#ff3d7a',28); } }
+  boom(1.4); GS.shake=Math.max(GS.shake,12); }
+
+/* ---------------------------------------------------------------------
+ * MIST & LAVA (overlays op het bord)
+ * ------------------------------------------------------------------- */
+function spawnFog(){ if(!GS.fogs) GS.fogs=[]; GS.fogs.push({c:rnd(COLS-1), r:rnd(ROWS-1)}); hintOnce('fog','🌫 FOG hides the tiles beneath it. Blow it away with a Wave, Vortex or a fusion to reveal hidden gold!'); }
+function moveFogs(){ for(const f of (GS.fogs||[])){ const d=[[1,0],[-1,0],[0,1],[0,-1]][rnd(4)]; f.c=clamp(f.c+d[0],0,COLS-2); f.r=clamp(f.r+d[1],0,ROWS-2); } }
+function clearFogNear(c,r,tier){ if(!GS.fogs||!GS.fogs.length) return; const reach=1+tier;
+  GS.fogs=GS.fogs.filter(f=>{ const hit=Math.abs(f.c+0.5-c)<=reach+0.5&&Math.abs(f.r+0.5-r)<=reach+0.5; if(hit){ const px=cX(f.c)+T, py=cY(f.r)+T;
+    for(let rr=f.r;rr<=f.r+1;rr++)for(let cc=f.c;cc<=f.c+1;cc++){ const cl=GS.board[rr]&&GS.board[rr][cc]; if(cl&&ELEMENT_SET.has(cl.t)&&Math.random()<0.75){ cl.gold=true; } }
+    fxCloud(px,py,'#d8e4ff'); addText(px,py-30,'🌫 TREASURE REVEALED','#ffd21f',28); flyCoins(px,py,300,'#ffd21f'); } return !hit; }); }
+function spawnLava(){ if(!GS.lavas) GS.lavas=[]; const dir=Math.random()<.5?1:-1; const r=rnd(ROWS); const c=dir>0?0:COLS-1; GS.lavas.push({r,dir,cells:[{c,age:0}],len:5+Math.min(3,Math.floor((currentLevel()-9)/3)),life:0});
+  hintOnce('lava','🌋 A LAVA CRACK crawls along a row and burns tiles (−⚡). Cool it with Ice to turn it into gold, or wash it away with a Wave.'); }
+function updateLava(){ if(!GS.lavas) return; for(const L2 of GS.lavas){ L2.life++;
+    for(const cl of L2.cells){ cl.age++; if(cl.age===2){ const t=GS.board[L2.r]&&GS.board[L2.r][cl.c]; if(t&&t.t!==SAVE){ destroyOne(L2.r!==undefined?cl.c:0,L2.r,'#ff6a1a',false); GS.energy=clamp(GS.energy-1,0,ENERGY_MAX); addText(cX(cl.c)+T/2,cY(L2.r)+T/2-20,'−1 ⚡','#ff6a3a',22); } } }
+    if(L2.cells.length<L2.len){ const last=L2.cells[L2.cells.length-1]; const nc=last.c+L2.dir; if(nc>=0&&nc<COLS) L2.cells.push({c:nc,age:0}); } }
+  GS.lavas=GS.lavas.filter(L2=>L2.life<L2.len+4); }
+function coolLava(rm){ if(!GS.lavas||!GS.lavas.length) return; for(const L2 of GS.lavas){ for(const cl of L2.cells){ const t=GS.board[L2.r]&&GS.board[L2.r][cl.c]; if(t&&ELEMENT_SET.has(t.t)) t.gold=true; fxFrost(cX(cl.c)+T/2,cY(L2.r)+T/2); } addText(GX+GW/2,cY(L2.r)+T/2,'❄ LAVA → GOLD','#ffd21f',30); } GS.lavas=[]; }
+function clearLavaNear(rm,r){ if(!GS.lavas) return; GS.lavas=GS.lavas.filter(L2=>{ if(Math.abs(L2.r-r)<=1){ fxCloud(GX+GW/2,cY(L2.r)+T/2,'#ffffff'); addText(GX+GW/2,cY(L2.r)+T/2,'💨 LAVA COOLED','#ffffff',26); return false; } return true; }); }
+function dangerCount(){ return hazardCells(false).length + (GS.fogs?GS.fogs.length:0) + (GS.lavas?GS.lavas.length:0) + (GS.boss?1:0); }
+function dangerMult(){ return dangerCount()>=3 ? 1.5 : 1; }
 
 function triggerJackpot(){
   const JACK_MULT=512; GS.jackpotTiles=[]; let tiles=0;
@@ -1605,6 +1940,7 @@ function checkLevelUp(){
   if(lvl<=GS.lastAnnouncedLevel) return;
   for(let l=GS.lastAnnouncedLevel+1;l<=lvl;l++){
     celebrateLevel(l);
+    if(l>=10&&l%5===0&&!GS.boss&&!GS.tut.active) spawnBoss(l);
     showPopup('🎉 LEVEL '+l+' · REWARD ×'+(Math.round((1+0.3*(l-1))*10)/10), LEVEL_UNLOCKS[l]||'Harder reactor — richer payouts. Keep going!', '#7df9ff'); sfx.unlock();
     GS.runMaxLevel=Math.max(GS.runMaxLevel||1,l);
     if(l>=PRESTIGE_START_LEVEL){ GS.prestigeLevel++; store.set('rf_prestige',String(GS.prestigeLevel));
@@ -1651,7 +1987,9 @@ function endResolve(){
   if(GS.currentTurnIsSlide) applyTurnStatuses();
   if(GS.hazardGravity||boardHasNulls()){ GS.hazardGravity=false; if(boardHasNulls()){ gravity(); GS.state=STATES.FALL; GS.currentTurnIsSlide=false; return; } }
   checkLevelUp();
-  if(pendingHyper) startHyper();
+  if(GS.hyper&&GS.hyperMoves<=0){ GS.hyper=false; startJackpotRoll(); GS.turnCoinMult=1; return; }
+  if(GS.odReady&&!GS.hyper) startOverdrive();
+  GS.turnCoinMult=1;
   GS.idleT=0; GS.idleWarned=false;
   if(maybeTriggerEcho()) return;
   GS.state=STATES.IDLE;
@@ -1672,7 +2010,7 @@ function findCellPos(cell){
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(GS.board[r][c]===cell) return [c,r];
   return null;
 }
-const FUSIONS=[
+const OLD_FUSIONS=[
   {id:'steam',    n:'Steam Geyser',     col:'#e8fbff', pair:'Fire + Ice',              d:'A 5×5 geyser of superheated steam. +6 ⚡ and defuses Reactor Cores it touches.'},
   {id:'plasma',   n:'Plasma Cross',     col:'#ff4fa0', pair:'Fire + Electric',         d:'Two plasma lances burn both diagonals across the whole board.'},
   {id:'chain',    n:'Chain Lightning',  col:'#fff36a', pair:'Ice + Electric',          d:'Lightning leaps 14 times — hunting Viruses, Cores and Black Holes first.'},
@@ -1687,7 +2025,7 @@ const FUSIONS=[
   {id:'bigbang',  n:'The Big Bang',     col:'#ffffff', pair:'Star + Star',             d:'The whole board erupts. Triggers Hyperdrive.'},
 ];
 const FUSION_PAIR={'0,1':'steam','0,3':'plasma','1,3':'chain','0,2':'napalm','1,2':'frost','2,3':'wipe'};
-let fusionsFound=new Set(JSON.parse(store.get('rf_fusions')||'[]'));
+let oldFusionsFound=new Set(JSON.parse(store.get('rf_fusions_old')||'[]'));
 function isSpecial(cl,anyStar){ return cl && (cl.mega || (cl.t===S && (anyStar||!cl.dormant))); }
 function findFusionPair(anyStar){
   const sl=GS.lastSlideLine; if(!sl) return null; const cells=[];
@@ -1709,18 +2047,18 @@ function fusionType(A,B){
 }
 function lineCells(rm,c0,r0,dc,dr){ let c=c0,r=r0; while(inGrid(c,r)){ if(GS.board[r][c]) rm.add(key(c,r)); c+=dc; r+=dr; } }
 function updateFusePreview(){
-  const d=GS.drag; d.fusePreview=null;
+  const d=GS.drag; d.fusePreview=null; return;
   if(!featureOn('fusion')||!d.axis||!d.ghostShift||GS.tut.active) return;
   const orig=GS.board; GS.board=orig.map(row=>row.slice());
   if(d.axis==='row') rotateRow(d.idx,d.ghostShift); else rotateCol(d.idx,d.ghostShift);
   const save=GS.lastSlideLine; GS.lastSlideLine={axis:d.axis,idx:d.idx}; const pr=findFusionPair(true); GS.lastSlideLine=save;
-  if(pr){ const A=GS.board[pr.a[1]][pr.a[0]], B=GS.board[pr.b[1]][pr.b[0]]; const F_=FUSIONS.find(f=>f.id===fusionType(A,B)); d.fusePreview={a:pr.a,b:pr.b,name:F_.n,col:F_.col}; }
+  if(pr){ const A=GS.board[pr.a[1]][pr.a[0]], B=GS.board[pr.b[1]][pr.b[0]]; const F_=OLD_FUSIONS.find(f=>f.id===fusionType(A,B)); d.fusePreview={a:pr.a,b:pr.b,name:F_.n,col:F_.col}; }
   GS.board=orig;
 }
 const FUSE_DUR=0.5;
 function startFuse(){
   if(!featureOn('fusion')) return false; const pr=findFusionPair(); if(!pr) return false;
-  const A=GS.board[pr.a[1]][pr.a[0]], B=GS.board[pr.b[1]][pr.b[0]]; const F_=FUSIONS.find(f=>f.id===fusionType(A,B));
+  const A=GS.board[pr.a[1]][pr.a[0]], B=GS.board[pr.b[1]][pr.b[0]]; const F_=OLD_FUSIONS.find(f=>f.id===fusionType(A,B));
   GS.fuseAnim={a:pr.a,b:pr.b,A,B,t:0,col:F_.col,name:F_.n}; GS.state=STATES.FUSE; tone(200,1400,FUSE_DUR,'sawtooth',.1); tone(260,1800,FUSE_DUR,'triangle',.08);
   return true;
 }
@@ -1728,7 +2066,7 @@ function checkFusion(pr){
   if(!featureOn('fusion')) return false;
   pr=pr||findFusionPair(); if(!pr) return false;
   const [ac,ar]=pr.a, [bc,br]=pr.b; const A=GS.board[ar][ac], B=GS.board[br][bc];
-  const type=fusionType(A,B); const F_=FUSIONS.find(f=>f.id===type);
+  const type=fusionType(A,B); const F_=OLD_FUSIONS.find(f=>f.id===type);
   const mx=(cX(ac)+cX(bc))/2+T/2, my=(cY(ar)+cY(br))/2+T/2; const mc=Math.round((ac+bc)/2), mr=Math.round((ar+br)/2);
   const rm=new Set([key(ac,ar),key(bc,br)]); let payMult=3;
   const hazardsAll=()=>{ const h=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&(cl.t===PZ||cl.t===BH||cl.t===CORE)) h.push([c,r]); } return h; };
@@ -1795,8 +2133,8 @@ function checkFusion(pr){
   GS.timeScale=Math.min(GS.timeScale,0.25); GS.shake=Math.max(GS.shake,14); hitstop(type==='bigbang'?0.2:0.11); boom(1.4);
   fxRing(mx,my,F_.col,T*2.4); bgShock(F_.col); bgShock('#ffffff');
   addText(mx,my-10,'✦ '+F_.n.toUpperCase()+' ✦',F_.col,46);
-  if(!fusionsFound.has(type)){ fusionsFound.add(type); store.set('rf_fusions',JSON.stringify([...fusionsFound]));
-    showPopup('✨ NEW FUSION · '+fusionsFound.size+'/'+FUSIONS.length, F_.n+' ('+F_.pair+') — '+F_.d, F_.col); sfx.unlock(); }
+  if(!oldFusionsFound.has(type)){ oldFusionsFound.add(type); store.set('rf_fusions',JSON.stringify([...oldFusionsFound]));
+    showPopup('✨ NEW FUSION · '+oldFusionsFound.size+'/'+OLD_FUSIONS.length, F_.n+' ('+F_.pair+') — '+F_.d, F_.col); sfx.unlock(); }
   return true;
 }
 function checkTouchedMegaCombo(){
@@ -1829,12 +2167,12 @@ function startResolve(isSlide){
   GS.chainRecipes.clear(); GS.hyperThisChain=false; GS.hyperPending=false;
   GS.jackpotArmed=false; GS.bombBoomsThisTurn=0; GS.moveEarned=0;
   GS.bigChainElems.clear(); GS.reactionsThisTurn=0; GS.turnRemovedTotal=0; GS.turnBestCombo=0; 
-  GS.currentTurnIsSlide = isSlide;
+  GS.currentTurnIsSlide = isSlide; GS.turnFx=[]; GS.fusedThisTurn=false; GS.turnCoinMult=1;
+  if(isSlide&&GS.hyper&&!GS.echoActive) GS.hyperMoves--;
   if(isSlide) {
       for(let r=0; r<ROWS; r++) for(let c=0; c<COLS; c++) {
           if (GS.board[r][c] && GS.board[r][c].t === 6) GS.board[r][c].dormant = false;
       }
-      if(startFuse()) return;
   }
   GS.state=STATES.RESOLVE; GS.stepDelay=.25;
 }
@@ -1892,6 +2230,7 @@ function showGameOver(){
     if(next){ const thr=LEVEL_THRESHOLDS[next-2]; const left=Math.max(0,thr-finalScoreRounded);
       goalEl.textContent='🔒 Next unlock at LEVEL '+next+': '+LEVEL_UNLOCKS[next].split('\n')[0]+'  ('+left.toLocaleString('en-US')+' coins to go)'; }
     else goalEl.textContent='⭐ All systems unlocked — chase the prestige levels!'; }
+  refreshSaveButtons(); const tEl=document.getElementById('toast'); if(tEl) tEl.style.opacity=0;
   document.getElementById('over').classList.remove('hidden');
 }
 function updateTitleBest(){ const el=document.getElementById('titleBest'); const bl=parseInt(store.get('rf_bestlevel')||'0',10)||0;
@@ -1917,7 +2256,7 @@ function emitEnergyLeak(x,y){
 function fxChain(pts,col){ const f=FX_POOL.acquire(); if(!f) return; f.k='chain'; f.pts=pts; f.col=col; f.t=0; f.d=0.7; }
 function fxDrop(x,y,col,delay){ const f=FX_POOL.acquire(); if(!f) return; f.k='drop'; f.x=x; f.y=y; f.col=col; f.t=-(delay||0); f.d=0.35; }
 function fxWave(row){ const f=FX_POOL.acquire(); if(!f) return; f.k='wave'; f.y0=cY(Math.max(0,row)); f.y1=GY+GH; f.t=0; f.d=0.7; }
-function fxImplode(x,y){ const f=FX_POOL.acquire(); if(!f) return; f.k='implode'; f.x=x; f.y=y; f.t=0; f.d=0.8; }
+function fxImplode(x,y,sc){ const f=FX_POOL.acquire(); if(!f) return; f.k='implode'; f.x=x; f.y=y; f.sc=sc||1; f.t=0; f.d=0.5; }
 function fxGeyser(x,y,delay){ setTimeout(()=>{ for(let i=0;i<16;i++){ const p=PART_POOL.acquire(); if(!p) return; p.x=x+(Math.random()-.5)*T*0.6; p.y=y; p.vx=(Math.random()-.5)*80; p.vy=-500-Math.random()*500; p.col=i%3?'#e8fbff':'#7df9ff'; p.life=.6+Math.random()*.4; p.t=0; p.s=5+Math.random()*7; p.streak=i%2===0; } fxCloud(x,y-T,'#ffffff'); }, (delay||0)*1000); }
 function fxOrb(x,y){ const f=FX_POOL.acquire(); if(!f) return; f.k='orb'; f.x0=x; f.y0=y; f.t=-Math.random()*0.12; f.d=0.55; }
 function fxLaser(x1,y1,x2,y2,col){ const f=FX_POOL.acquire(); if(!f) return; f.k='laser'; f.x1=x1;f.y1=y1;f.x2=x2;f.y2=y2;f.col=col;f.t=0;f.d=.3; }
@@ -1947,7 +2286,9 @@ function vaultOverflowTick(dt){
   }
 }
 function flyCoins(x,y,total,col){
-  total=Math.round(total*rewardMult());
+  total=total*rewardMult()*dangerMult()*(GS.turnCoinMult||1);
+  if(GS.hyper){ total*=3; GS.odEarn=(GS.odEarn||0)+total; }
+  total=Math.round(total);
   const n=clamp(Math.round(3+Math.log2(total+1)*2),3,20);
   const per=Math.floor(total/n); const remainder=total-per*n;
   for(let i=0;i<n;i++){
@@ -2046,6 +2387,7 @@ function onUp(e){
       if(GS.energy<=0){ GS.energyFlash=.2; }
     }
   }
+  if(shift!==0&&(GS.freeMoves||0)>0&&!GS.lastChanceActive){ GS.freeMoves--; addText(GX+GW/2,GY+GH-30,'FREE MOVE','#b6ff4a',28); }
   if(shift!==0&&!GS.echoActive){ GS.moveCount++; GS.lastSwipe={axis:GS.drag.axis, idx:GS.drag.idx, shift}; }
   GS.lastSlideLine = shift!==0 ? {axis:GS.drag.axis, idx:GS.drag.idx} : null;
   const touchCell=(shift!==0&&GS.drag.sr!=null&&GS.drag.sc!=null&&inGrid(GS.drag.sc,GS.drag.sr))?GS.board[GS.drag.sr][GS.drag.sc]:null;
@@ -2081,7 +2423,7 @@ function update(realDt){
   if(GS.shake>cap) GS.shake=cap; if(GS.shake<=0.05) GS.shakeSpecial=false; 
   if(GS.shake>0){ GS.shake*=Math.exp(-dt*7); if(GS.shake<0.05) GS.shake=0; }
   if(GS.popupActive){ GS.popupT+=realDt; if(GS.popupT>=POPUP_DUR) advancePopupQueue(); }
-  if(GS.hyper&&awaitingPlayerInput()){ GS.hyperT-=dt; if(GS.hyperT<=0) GS.hyper=false; }
+
 
   for(let r=0;r<ROWS;r++){ const row=GS.board[r]; if(!row) continue; for(let c=0;c<COLS;c++){ const cell=row[c]; if(cell&&cell.land>0) cell.land=Math.max(0,cell.land-realDt*3.2); } }
   if(GS.flashA>0) GS.flashA=Math.max(0,GS.flashA-realDt*2.6);
@@ -2096,7 +2438,7 @@ function update(realDt){
   } else if(GS.state===STATES.IDLE&&!GS.tut.active){
     if(GS.pendingRelicOffer&&!GS.popupActive&&GS.popupQueue.length===0){ GS.pendingRelicOffer=false; offerRelics(); return; }
     {
-      const canSlide = Math.round(GS.energy) >= slideCost(1);
+      const canSlide = (GS.freeMoves||0)>0 || Math.round(GS.energy) >= slideCost(1);
       if(!canSlide) handleDeadlock();
     }
   } else if(GS.state===STATES.LAST_CHANCE){
@@ -2152,11 +2494,12 @@ function update(realDt){
     let transfer = Math.round(Math.max(10, GS.vaultCoins * dt * 4));
     GS.vaultFlash=Math.max(GS.vaultFlash,0.35); // zachte gloed zolang de kluis leegloopt
     if(GS.vaultCoins > transfer) { GS.vaultCoins = Math.round(GS.vaultCoins - transfer); GS.score += transfer;
-    } else { GS.score += Math.round(GS.vaultCoins); GS.vaultCoins = 0; endResolve(); }
+    } else { GS.score += Math.round(GS.vaultCoins); GS.vaultCoins = 0; if(GS.afterPayoutIdle){ GS.afterPayoutIdle=false; GS.state=STATES.IDLE; } else endResolve(); }
   }
   else if(GS.state===STATES.FUSE){ const fa=GS.fuseAnim; fa.t+=dt;
     if(fa.t>=FUSE_DUR){ GS.fuseAnim=null; if(checkFusion({a:fa.a,b:fa.b})){ gravity(); GS.state=STATES.FALL; } else { GS.state=STATES.RESOLVE; GS.stepDelay=.1; } } }
   else if(GS.state===STATES.JACKPOT){ updateJackpot(dt); }
+  else if(GS.state===STATES.ROLL){ updateRoll(dt); }
   else if(GS.state===STATES.MELT){ GS.meltT+=dt; GS.shake=18; GS.shakeSpecial=true; if(GS.meltT>1.6) showGameOver(); }
 }
 
@@ -2213,21 +2556,53 @@ function drawTileAt(cell,x,y,pulse){
     ctx.strokeStyle='#ff7a1f'; ctx.lineWidth=3; ctx.globalAlpha=.5+.5*Math.sin(pulse*10);
     ctx.beginPath(); ctx.arc(x+T/2,y+T/2,T*.42,0,Math.PI*2); ctx.stroke(); ctx.globalAlpha=1;
   }
-  if(cell.t===C&&!cell.mega&&!cell.meltDone&&hazardsEnabled()){
-    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle='#ff22a1'; ctx.lineWidth=2.5;
-    ctx.globalAlpha=.30+.25*Math.sin(pulse*4); ctx.beginPath(); ctx.arc(x+T/2,y+T/2,T*.46,0,Math.PI*2); ctx.stroke(); ctx.restore();
-  }
-  if(cell.t===W){
-    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.strokeStyle='#bfe6ff'; ctx.lineWidth=1.6;
-    for(let i=0;i<2;i++){ ctx.globalAlpha=.18-i*.06; ctx.beginPath(); ctx.arc(x+T/2,y+T/2,T*(.2+i*.14)+3*Math.sin(pulse*3+i),0,Math.PI*2); ctx.stroke(); }
-    ctx.restore();
-  }
   if(cell.t===PZ){
-    const wob=1+0.08*Math.sin(pulse*6+x*0.1);
-    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.25+.2*Math.sin(pulse*5);
-    const gs=T*1.2*wob; ctx.drawImage(glowSprite('#c6ff3d'),x+T/2-gs/2,y+T/2-gs/2,gs,gs); ctx.restore();
-    ctx.save(); ctx.strokeStyle='#ff2d78'; ctx.lineWidth=2; ctx.globalAlpha=.4+.35*Math.sin(pulse*7);
-    ctx.beginPath(); ctx.arc(x+T/2,y+T/2,T*.44*wob,0,Math.PI*2); ctx.stroke(); ctx.restore();
+    const cx=x+T/2, cy=y+T/2, s=T*.3, ph=pulse*3+x*0.05;
+    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.3+.15*Math.sin(pulse*4); const gs=T*1.25; ctx.drawImage(glowSprite('#ff4f8b'),cx-gs/2,cy-gs/2,gs,gs); ctx.restore();
+    // druppels
+    ctx.fillStyle='#9fd12a';
+    for(let i=0;i<3;i++){ const dx=(i-1)*s*.55; const len=s*(.35+.35*((Math.sin(ph*0.7+i*2)+1)/2)); ctx.beginPath(); ctx.moveTo(cx+dx-4,cy+s*.5); ctx.quadraticCurveTo(cx+dx,cy+s*.5+len*1.4,cx+dx+4,cy+s*.5); ctx.fill(); ctx.beginPath(); ctx.arc(cx+dx,cy+s*.5+len,3.2,0,Math.PI*2); ctx.fill(); }
+    // klodderig lijf
+    ctx.beginPath(); for(let i=0;i<=24;i++){ const a=i/24*Math.PI*2; const r=s*(1+0.13*Math.sin(a*5+ph)+0.07*Math.sin(a*3-ph*1.3)); const px=cx+Math.cos(a)*r, py=cy+Math.sin(a)*r*.92; i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.closePath();
+    let gr=ctx.createRadialGradient(cx-s*.3,cy-s*.4,s*.1,cx,cy,s*1.1); gr.addColorStop(0,'#ff9ac0'); gr.addColorStop(.55,'#c2185b'); gr.addColorStop(1,'#4a0420');
+    ctx.fillStyle=gr; ctx.fill(); ctx.lineWidth=2.5; ctx.strokeStyle='#2a0010'; ctx.stroke();
+    // puisten
+    for(const [dx,dy,r] of [[-.55,.25,.17],[.5,.35,.13],[.35,-.55,.11],[-.2,.6,.1]]){ ctx.fillStyle='#c8e83a'; ctx.beginPath(); ctx.arc(cx+dx*s,cy+dy*s,r*s*(1+0.12*Math.sin(ph*2+dx*9)),0,Math.PI*2); ctx.fill(); ctx.fillStyle='rgba(255,255,220,.8)'; ctx.beginPath(); ctx.arc(cx+dx*s-r*s*.3,cy+dy*s-r*s*.3,r*s*.3,0,Math.PI*2); ctx.fill(); }
+    // één bloeddoorlopen oog
+    const ex=cx-s*.05, ey=cy-s*.12, er=s*.36; ctx.fillStyle='#fff6e0'; ctx.beginPath(); ctx.arc(ex,ey,er,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle='rgba(220,20,40,.8)'; ctx.lineWidth=1.2; for(let i=0;i<5;i++){ const a=i*1.3+0.4; ctx.beginPath(); ctx.moveTo(ex+Math.cos(a)*er,ey+Math.sin(a)*er); ctx.lineTo(ex+Math.cos(a+0.3)*er*.55,ey+Math.sin(a+0.3)*er*.55); ctx.stroke(); }
+    const lx=Math.sin(pulse*1.7+x)*er*.3, ly=Math.cos(pulse*1.3+y)*er*.2; ctx.fillStyle='#b2ff00'; ctx.beginPath(); ctx.arc(ex+lx,ey+ly,er*.45,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#000'; ctx.beginPath(); ctx.ellipse(ex+lx,ey+ly,er*.12,er*.3,0,0,Math.PI*2); ctx.fill();
+    if(cell.frozen>0) drawFrozen(x,y);
+  }
+  if(cell.t===SAVE){
+    const cx=x+T/2, cy=y+T/2-4, s=T*.3; const beat=.5+.5*Math.sin(pulse*4);
+    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.35+.35*beat; const gs=T*1.5; ctx.drawImage(glowSprite('#7df9ff'),cx-gs/2,cy-gs/2,gs,gs); ctx.restore();
+    // diskette
+    ctx.save(); gGlow(ctx,'#7df9ff',12); rrPath(ctx,cx-s,cy-s,s*2,s*2,6); let gr=ctx.createLinearGradient(cx,cy-s,cx,cy+s); gr.addColorStop(0,'#2bd6ff'); gr.addColorStop(1,'#0a5f9e'); ctx.fillStyle=gr; ctx.fill(); gNoGlow(ctx);
+    ctx.lineWidth=2.2; ctx.strokeStyle='#e6fdff'; ctx.stroke();
+    ctx.fillStyle='#e6fdff'; ctx.fillRect(cx-s*.55,cy-s,s*1.1,s*.62); ctx.fillStyle='#0a5f9e'; ctx.fillRect(cx+s*.18,cy-s*.9,s*.22,s*.42);
+    ctx.fillStyle='#ffffff'; rrPath(ctx,cx-s*.7,cy+s*.05,s*1.4,s*.8,3); ctx.fill();
+    ctx.fillStyle='#0a5f9e'; ctx.font='bold '+Math.round(s*.5)+'px '+UI_FONT; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('SAVE',cx,cy+s*.47); ctx.restore();
+    // resterende zetten
+    const life=cell.life||0; for(let i=0;i<8;i++){ ctx.fillStyle=i<life?(life<=2?'#ff6a4a':'#7df9ff'):'rgba(125,249,255,.15)'; ctx.beginPath(); ctx.arc(x+14+i*(T-28)/7,y+T-11,3,0,Math.PI*2); ctx.fill(); }
+  }
+  if(cell.t===LEECH){
+    const cx=x+T/2, cy=y+T/2, s=T*.3, ph=pulse*4+x*0.03; const bloat=1+Math.min(0.3,(cell.stolen||0)*0.03);
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(Math.sin(ph*.5)*0.15);
+    ctx.beginPath(); for(let i=0;i<=20;i++){ const a=i/20*Math.PI*2; const r=s*bloat*(1+0.08*Math.sin(a*4+ph)); const px=Math.cos(a)*r*1.1, py=Math.sin(a)*r*.8; i?ctx.lineTo(px,py):ctx.moveTo(px,py); } ctx.closePath();
+    let gr=ctx.createRadialGradient(-s*.3,-s*.3,2,0,0,s*1.2); gr.addColorStop(0,'#ff6a7a'); gr.addColorStop(.6,'#8a0a24'); gr.addColorStop(1,'#2a0008'); ctx.fillStyle=gr; ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle='#1a0005'; ctx.stroke();
+    ctx.strokeStyle='rgba(0,0,0,.35)'; ctx.lineWidth=1.5; for(let i=-2;i<=2;i++){ ctx.beginPath(); ctx.arc(i*s*.32,0,s*.7,1.2,1.95); ctx.stroke(); }
+    ctx.fillStyle='#1a0005'; ctx.beginPath(); ctx.arc(s*.9,0,s*.32,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#fff'; for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; ctx.beginPath(); ctx.arc(s*.9+Math.cos(a)*s*.2,Math.sin(a)*s*.2,1.6,0,Math.PI*2); ctx.fill(); }
+    ctx.restore();
+    ctx.save(); ctx.font='bold 14px '+UI_FONT; ctx.textAlign='center'; ctx.fillStyle='#7df9ff'; ctx.fillText('-⚡'+(cell.stolen||0),cx,y+T-10); ctx.restore();
+    if(cell.frozen>0) drawFrozen(x,y);
+  }
+  if(cell.t===GLITCH){
+    const cx=x+T/2, cy=y+T/2; const j=(Math.random()<.3)?(Math.random()-.5)*8:0;
+    ctx.save(); ctx.globalCompositeOperation='lighter';
+    for(const [col,dx] of [['#ff2050',-3+j],['#20ff90',0],['#2080ff',3-j]]){ ctx.fillStyle=col; ctx.globalAlpha=.7; ctx.font='bold 40px '+UI_FONT; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('▓',cx+dx,cy+1); }
+    ctx.restore();
+    ctx.fillStyle='rgba(0,0,0,.5)'; for(let i=0;i<5;i++){ const yy=y+10+((pulse*60+i*17)%(T-20)); ctx.fillRect(x+8,yy,T-16,2); }
     if(cell.frozen>0) drawFrozen(x,y);
   }
   if(cell.t===BH){
@@ -2253,47 +2628,8 @@ function drawTileAt(cell,x,y,pulse){
     ctx.restore();
     if(cell.frozen>0) drawFrozen(x,y);
   }
-  // Subtiele, per-element "levende" uitstraling — puur decoratief, geen gameplay-effect.
-  // seed = per-tegelpositie faseverschil, zodat gelijksoortige tegels niet in lockstep pulseren.
-  const seed = (x*0.037 + y*0.071) % (Math.PI*2);
-  if(cell.t===F && !cell.mega){
-    ctx.save(); ctx.globalCompositeOperation='lighter';
-    const flick = 0.16 + 0.10*Math.sin(pulse*6+seed) + 0.06*Math.sin(pulse*13.3+seed*2);
-    ctx.strokeStyle='#ff7a4a'; ctx.lineWidth=2; ctx.globalAlpha=Math.max(0,flick);
-    ctx.beginPath(); ctx.arc(x+T/2,y+T/2,T*.40,0,Math.PI*2); ctx.stroke();
-    ctx.restore();
-  }
-  if(cell.t===I && !cell.mega){
-    ctx.save(); ctx.globalCompositeOperation='lighter';
-    ctx.strokeStyle='#bfe9ff'; ctx.lineWidth=1.6; ctx.globalAlpha=.14+.08*Math.sin(pulse*1.6+seed);
-    ctx.beginPath(); ctx.arc(x+T/2,y+T/2,T*.43,0,Math.PI*2); ctx.stroke();
-    ctx.restore();
-  }
-  if(cell.t===G && !cell.mega){
-    ctx.save(); ctx.globalCompositeOperation='lighter';
-    const bubble = 0.14 + 0.10*Math.sin(pulse*3.4+seed) + 0.05*Math.sin(pulse*7.1+seed*1.7);
-    ctx.strokeStyle='#8dff5a'; ctx.lineWidth=2; ctx.globalAlpha=Math.max(0,bubble);
-    ctx.beginPath(); ctx.arc(x+T/2,y+T/2,T*.41,0,Math.PI*2); ctx.stroke();
-    ctx.restore();
-  }
-  if(cell.t===E && !cell.mega){
-    ctx.save(); ctx.globalCompositeOperation='lighter';
-    ctx.strokeStyle='#fff1a8'; ctx.lineWidth=1.4; ctx.globalAlpha=.12+.08*Math.sin(pulse*5+seed);
-    ctx.beginPath(); ctx.arc(x+T/2,y+T/2,T*.42,0,Math.PI*2); ctx.stroke();
-    const spark = Math.sin(pulse*9+seed*3);
-    if(spark>0.86){
-      const sx=x+T*(0.25+0.5*((Math.sin(seed*17+pulse*9)+1)/2)); const sy=y+T*(0.25+0.5*((Math.cos(seed*11+pulse*9)+1)/2));
-      ctx.globalAlpha=(spark-0.86)/0.14; ctx.fillStyle='#fffbe0'; ctx.beginPath(); ctx.arc(sx,sy,1.6,0,Math.PI*2); ctx.fill();
-    }
-    ctx.restore();
-  }
-  if(cell.t===V && !cell.mega){
-    ctx.save(); ctx.globalCompositeOperation='lighter';
-    ctx.strokeStyle='#c073ff'; ctx.lineWidth=2; ctx.globalAlpha=.16+.08*Math.sin(pulse*2+seed);
-    const ang=pulse*1.1+seed;
-    ctx.beginPath(); ctx.arc(x+T/2,y+T/2,T*.40,ang,ang+2.2); ctx.stroke();
-    ctx.restore();
-  }
+  if(cell.irr>0){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.35+.25*Math.sin(pulse*9); ctx.strokeStyle='#7dff2a'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(x+T/2,y+T/2,T*.44,0,Math.PI*2); ctx.stroke(); ctx.restore(); }
+  if(cell.frozen>0&&!isHazard(cell)) drawFrozen(x,y);
 }
 
 let vpYLast=1;
@@ -2347,6 +2683,9 @@ function render(now){
     ctx.restore();
   }
 
+  for(const L2 of (GS.lavas||[])){ for(const cl of L2.cells){ const lx=cX(cl.c), ly=cY(L2.r); const heat=Math.min(1,cl.age/2);
+      const gr=ctx.createLinearGradient(lx,ly,lx,ly+T); gr.addColorStop(0,`rgba(255,${120-heat*60|0},20,${.35+.3*heat})`); gr.addColorStop(1,`rgba(180,20,0,${.5+.3*heat})`);
+      ctx.fillStyle=gr; ctx.fillRect(lx+1,ly+1,T-2,T-2); ctx.strokeStyle=`rgba(255,220,80,${.5+.4*Math.sin(pulse*8+cl.c)})`; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(lx+6,ly+T*.6); ctx.lineTo(lx+T*.35,ly+T*.4); ctx.lineTo(lx+T*.6,ly+T*.65); ctx.lineTo(lx+T-6,ly+T*.45); ctx.stroke(); } }
   for(const k in GS.acid){ const [c,r]=k.split(',').map(Number); ctx.fillStyle=`rgba(93,255,58,${.14+.08*Math.sin(pulse*5+c+r)})`; ctx.fillRect(cX(c)+2,cY(r)+2,T-4,T-4); }
 
   const act = GS.drag.on&&GS.drag.axis ? GS.drag : (GS.snapAnim||null);
@@ -2419,6 +2758,10 @@ function render(now){
     ctx.fillStyle=`rgba(46,128,29,${.16+.05*Math.sin(pulse*3)})`; ctx.beginPath();
     for(let i=0;i<4;i++){ ctx.moveTo(cX(m.c)+T*2+Math.sin(pulse*2+i*2)*T+T*0.9, cY(m.r)+T*2+Math.cos(pulse*1.5+i)*T); ctx.arc(cX(m.c)+T*2+Math.sin(pulse*2+i*2)*T, cY(m.r)+T*2+Math.cos(pulse*1.5+i)*T, T*0.9,0,Math.PI*2); } ctx.fill();
   }
+  for(const f of (GS.fogs||[])){ const fx0=cX(f.c), fy0=cY(f.r);
+    ctx.save(); for(let i=0;i<7;i++){ const a=i/7*Math.PI*2+pulse*0.4; const px=fx0+T+Math.cos(a)*T*0.55, py=fy0+T+Math.sin(a)*T*0.5;
+      const gr=ctx.createRadialGradient(px,py,4,px,py,T*0.85); gr.addColorStop(0,'rgba(200,210,235,.95)'); gr.addColorStop(1,'rgba(150,165,200,0)'); ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(px,py,T*0.85,0,Math.PI*2); ctx.fill(); }
+    ctx.fillStyle='rgba(190,200,225,.9)'; ctx.fillRect(fx0+8,fy0+8,T*2-16,T*2-16); ctx.fillStyle='rgba(60,70,100,.8)'; ctx.font='bold 34px '+UI_FONT; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('?',fx0+T,fy0+T); ctx.restore(); }
   for(const h of GS.holes){
     const hx=cX(h.c)+T/2, hy=cY(h.r)+T/2; ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(hx,hy,T*.42,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle='#c26bff'; ctx.lineWidth=3;
@@ -2468,8 +2811,13 @@ function render(now){
     else if(f.k==='wave'){ const u=f.t/f.d; const wx=GX-T+u*(GW+2*T); const gr=ctx.createLinearGradient(wx-T*2,0,wx+T*0.5,0);
       gr.addColorStop(0,'rgba(79,123,255,0)'); gr.addColorStop(0.8,'rgba(79,160,255,.75)'); gr.addColorStop(1,'rgba(220,240,255,.95)');
       ctx.globalAlpha=a; ctx.fillStyle=gr; ctx.beginPath(); ctx.moveTo(wx-T*2,f.y1); for(let yy=f.y1; yy>=f.y0-20; yy-=12){ ctx.lineTo(wx+Math.sin(yy*0.05+f.t*20)*14, yy); } ctx.lineTo(wx-T*2,f.y0-20); ctx.closePath(); ctx.fill(); }
-    else if(f.k==='implode'){ const u=f.t/f.d; const r=T*2.6*(u<0.6? (1-u/0.6) : 0.15+ (u-0.6)*2); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=0.85*a; ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(f.x,f.y,Math.max(4,r),0,Math.PI*2); ctx.fill();
+    else if(f.k==='implode'){ const u=f.t/f.d; const r=T*1.3*(f.sc||1)*(u<0.6? (1-u/0.6) : 0.15+ (u-0.6)*2); ctx.globalCompositeOperation='source-over'; ctx.globalAlpha=0.5*a; ctx.fillStyle='#000'; ctx.beginPath(); ctx.arc(f.x,f.y,Math.max(4,r),0,Math.PI*2); ctx.fill();
       ctx.globalCompositeOperation='lighter'; ctx.strokeStyle='#b48cff'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(f.x,f.y,Math.max(4,r)+4,0,Math.PI*2); ctx.stroke(); }
+    else if(f.k==='fuselink'){ const u=clamp(f.t/f.d,0,1); const mx=(f.ax+f.bx)/2, my=(f.ay+f.by)/2; const k=1-Math.pow(1-u,3);
+      const p1x=f.ax+(mx-f.ax)*k, p1y=f.ay+(my-f.ay)*k, p2x=f.bx+(mx-f.bx)*k, p2y=f.by+(my-f.by)*k; ctx.globalAlpha=1-u*0.5;
+      ctx.strokeStyle=f.col; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(f.ax,f.ay); for(let i=1;i<=6;i++){ const v=i/6; ctx.lineTo(f.ax+(f.bx-f.ax)*v+(i<6?(Math.random()-.5)*18:0), f.ay+(f.by-f.ay)*v+(i<6?(Math.random()-.5)*18:0)); } ctx.stroke();
+      const gs=T*(0.9+u); ctx.drawImage(glowSprite(f.col),p1x-gs/2,p1y-gs/2,gs,gs); ctx.drawImage(glowSprite(f.col),p2x-gs/2,p2y-gs/2,gs,gs); }
+    else if(f.k==='bossShot'){ const u=clamp(f.t/f.d,0,1); const tx=CW/2, ty=L.bannerY; const x=f.x0+(tx-f.x0)*u, y=f.y0+(ty-f.y0)*u-Math.sin(u*Math.PI)*80; ctx.globalAlpha=1; ctx.drawImage(glowSprite(f.col),x-16,y-16,32,32); }
     else if(f.k==='orb'){ if(f.t<0) continue; const u=clamp(f.t/f.d,0,1); const EMx=L.energy.horiz? L.energy.x+L.energy.w*clamp(GS.energy/ENERGY_MAX,0.05,1) : L.energy.x+L.energy.w/2;
       const EMy=L.energy.horiz? L.energy.y+L.energy.h/2 : L.energy.y+L.energy.h*(1-clamp(GS.energy/ENERGY_MAX,0,0.95));
       const cxp=(f.x0+EMx)/2+(L.energy.horiz?0:120), cyp=Math.min(f.y0,EMy)-140; const iu=1-u; const ox=iu*iu*f.x0+2*iu*u*cxp+u*u*EMx, oy=iu*iu*f.y0+2*iu*u*cyp+u*u*EMy;
@@ -2618,18 +2966,18 @@ function render(now){
     ctx.restore();
   }
 
-  const mChain = GS.comboChain; const HYPER_MIN_CHAIN = 10; const mFrac = clamp(mChain / JACKPOT_CASCADE, 0, 1);
-  const mHyperZone = mChain >= HYPER_MIN_CHAIN && mChain < JACKPOT_CASCADE; const mJackpotZone = mChain >= JACKPOT_CASCADE;
+  const mChain = GS.comboChain; const HYPER_MIN_CHAIN = 10; const mFrac = GS.hyper ? clamp(GS.hyperMoves/OD_MOVES,0,1) : clamp((GS.od||0)/100, 0, 1);
+  const mHyperZone = (GS.od||0)>=75 && !GS.hyper; const mJackpotZone = GS.hyper;
   const mBlink = (mHyperZone || mJackpotZone) ? (.35 + .65 * Math.abs(Math.sin(pulse * (mJackpotZone ? 14 : 9)))) : 1;
   ctx.fillStyle = 'rgba(6,18,26,.92)'; ctx.fillRect(MM.x, MM.y, MM.w, MM.h);
   const mGrad = meterGrad(MM); mGrad.addColorStop(0, '#7a3fae'); mGrad.addColorStop(HYPER_MIN_CHAIN / JACKPOT_CASCADE, '#c26bff'); mGrad.addColorStop(1, mJackpotZone ? '#ff2d78' : '#ffd21f');
   ctx.globalAlpha = mBlink; meterFill(MM, mFrac, mGrad); ctx.globalAlpha = 1;
-  meterTicks(MM, 0); meterMark(MM, HYPER_MIN_CHAIN / JACKPOT_CASCADE, '#ffd21f');
+  meterTicks(MM, 0);
   ctx.globalAlpha = mBlink; ctx.strokeStyle = mJackpotZone ? '#ff2d78' : (mHyperZone ? '#ffd21f' : '#c26bff'); ctx.lineWidth = 2; ctx.strokeRect(MM.x, MM.y, MM.w, MM.h); ctx.globalAlpha = 1;
   ctx.font = 'bold 16px Orbitron,Arial'; ctx.fillStyle = mJackpotZone ? '#ff5599' : (mHyperZone ? '#ffd21f' : '#c26bff');
-  const mLabel = mChain >= 2 ? ('×' + cascadeMultiplier(mChain).toLocaleString('en-US')) : '🔥';
-  if(MM.horiz){ ctx.textAlign='right'; ctx.font='bold 20px Orbitron,Arial'; ctx.fillText('CASCADE '+mLabel, MM.x+MM.w, MM.y+MM.h+28); }
-  else { ctx.textAlign = 'center'; ctx.fillText(mLabel, MM.x + MM.w / 2, MM.y + MM.h + 26); }
+  const mLabel = GS.hyper ? ('🚀 ×3 · '+GS.hyperMoves) : ('🚀 '+Math.floor(GS.od||0)+'%'+(mChain>=2?'  ·  ×'+cascadeMultiplier(mChain):''));
+  if(MM.horiz){ ctx.textAlign='right'; ctx.font='bold 20px Orbitron,Arial'; ctx.fillText('OVERDRIVE '+mLabel, MM.x+MM.w, MM.y+MM.h+28); }
+  else { ctx.textAlign = 'center'; ctx.font='bold 13px Orbitron,Arial'; ctx.fillText(GS.hyper?('×3·'+GS.hyperMoves):('🚀'+Math.floor(GS.od||0)+'%'), MM.x + MM.w / 2, MM.y + MM.h + 26); }
 
   { const rm=rewardMult(); ctx.save(); ctx.font='bold 20px Orbitron,Arial'; ctx.fillStyle='#ffd21f'; ctx.shadowColor='#ffb300'; ctx.shadowBlur=10;
     if(L.mode==='stack'){ ctx.textAlign='left'; ctx.fillText('💰 REWARD ×'+rm, GX, L.levelY); } else { ctx.textAlign='right'; ctx.fillText('💰 REWARD ×'+rm, GX+GW, L.levelY-30); }
@@ -2654,10 +3002,35 @@ function render(now){
     ctx.fillStyle = 'rgba(60,90,140,.4)'; ctx.fillRect(bx2, by2, bw2, bh2); ctx.fillStyle = '#ffd21f'; ctx.fillRect(bx2, by2, bw2 * frac2, bh2);
   }
 
-  if(GS.hyper){
-    ctx.textAlign='center'; ctx.font='bold '+(L.mode==='stack'?30:40)+'px Orbitron,Arial'; ctx.fillStyle=`rgba(255,45,120,${.6+.4*Math.sin(pulse*12)})`; ctx.fillText('HYPERDRIVE '+Math.ceil(GS.hyperT)+'s',CW/2,L.bannerY);
-    if(L.mode==='side'){ ctx.font='bold 16px Orbitron,Arial'; ctx.fillStyle='rgba(255,200,220,.9)'; ctx.fillText('Coin multiplier active · orange bomb tiles clear 3×3',CW/2,L.bannerY+24); }
+  if(GS.hyper&&!GS.boss){
+    ctx.textAlign='center'; ctx.font='bold '+(L.mode==='stack'?30:40)+'px Orbitron,Arial'; ctx.fillStyle=`rgba(255,45,120,${.6+.4*Math.sin(pulse*12)})`; ctx.fillText('🚀 OVERDRIVE ×3 · '+GS.hyperMoves+' MOVES',CW/2,L.bannerY);
+    if(L.mode==='side'){ ctx.font='bold 16px Orbitron,Arial'; ctx.fillStyle='rgba(255,200,220,.9)'; ctx.fillText('Every match is one tier stronger · jackpot roll at the end',CW/2,L.bannerY+24); }
   }
+
+  if(GS.boss){ const B=GS.boss; B.hurt=Math.max(0,(B.hurt||0)-0.05); B.atk=Math.max(0,(B.atk||0)-0.02);
+    const small=L.mode==='stack'; const fr=small?20:34; const fx=GX+fr+4, fy=L.bannerY-(small?6:0); const bw=GW-fr*2-16, bx=GX+fr*2+14, by=fy-8;
+    ctx.save(); const wob=Math.sin(pulse*3)*3; const hurtJ=B.hurt>0?(Math.random()-.5)*8*B.hurt:0;
+    ctx.translate(fx+hurtJ,fy+wob); ctx.fillStyle=B.hurt>0.3?'#ffffff':'#5a0a2a'; ctx.beginPath(); ctx.arc(0,0,fr,0,Math.PI*2); ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle='#ff3d7a'; ctx.stroke();
+    for(let i=0;i<6;i++){ const a=Math.PI*0.15+i*Math.PI*0.14; ctx.strokeStyle='#ff3d7a'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(Math.cos(a)*fr,Math.sin(a)*fr); ctx.quadraticCurveTo(Math.cos(a)*fr*1.6,Math.sin(a)*fr*1.6+Math.sin(pulse*4+i)*6,Math.cos(a)*fr*1.9,Math.sin(a)*fr*2.1); ctx.stroke(); }
+    ctx.fillStyle='#fff3c0'; ctx.beginPath(); ctx.arc(0,-2,fr*.5,0,Math.PI*2); ctx.fill(); ctx.fillStyle=B.atk>0.2?'#ff2020':'#ff7a1f'; ctx.beginPath(); ctx.arc(Math.sin(pulse*1.3)*fr*.18,-2,fr*.24,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#000'; ctx.beginPath(); ctx.ellipse(Math.sin(pulse*1.3)*fr*.18,-2,fr*.07,fr*.2,0,0,Math.PI*2); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle='rgba(40,0,15,.85)'; ctx.fillRect(bx,by,bw,16); const hf=clamp(B.hp/B.max,0,1); const hg=ctx.createLinearGradient(bx,0,bx+bw,0); hg.addColorStop(0,'#ff2050'); hg.addColorStop(1,'#ff9a3a'); ctx.fillStyle=hg; ctx.fillRect(bx+2,by+2,(bw-4)*hf,12);
+    ctx.strokeStyle='#ff3d7a'; ctx.lineWidth=2; ctx.strokeRect(bx,by,bw,16);
+    ctx.font='bold 15px '+UI_FONT; ctx.textAlign='left'; ctx.fillStyle='#ffd0dc'; ctx.fillText('👾 '+B.name+'  ·  attacks in '+B.timer,bx,by-6); ctx.textAlign='right'; ctx.fillText(Math.max(0,B.hp)+' / '+B.max,bx+bw,by-6); }
+  { const dc=dangerCount(); const fm=GS.freeMoves||0; ctx.save(); ctx.font='bold 18px '+UI_FONT; ctx.textBaseline='middle';
+    const hy = L.mode==='stack' ? L.mult.y+L.mult.h+28 : GY+GH+44; ctx.textAlign='left'; let hx = L.mode==='stack' ? GX+150 : GX+330;
+    if(dc>=3){ ctx.fillStyle=`rgba(255,60,90,${.7+.3*Math.sin(pulse*8)})`; ctx.fillText('☠ DANGER ZONE ×1.5',L.mode==='stack'?GX:hx,L.mode==='stack'?hy:hy); }
+    if(fm>0){ ctx.fillStyle='#b6ff4a'; ctx.fillText('FREE MOVES ×'+fm, L.mode==='stack'?GX:hx, (L.mode==='stack'?hy+26:hy+24)); }
+    ctx.restore(); }
+  if(GS.state===STATES.ROLL&&GS.roll){ const R=GS.roll; const u=R.t; ctx.save(); ctx.fillStyle=`rgba(0,0,0,${Math.min(.65,u*1.5)})`; ctx.fillRect(0,0,CW,CH);
+    const pw=Math.min(GW,620), ph=230, px=CW/2-pw/2, py=CH/2-ph/2; const pop=easeOutBack(clamp(u/0.35,0,1)); ctx.translate(CW/2,CH/2); ctx.scale(pop,pop); ctx.translate(-CW/2,-CH/2);
+    ctx.fillStyle='rgba(20,6,30,.96)'; ctx.shadowColor='#ffd21f'; ctx.shadowBlur=40; rrPath(ctx,px,py,pw,ph,22); ctx.fill(); ctx.shadowBlur=0; ctx.lineWidth=4; ctx.strokeStyle='#ffd21f'; ctx.stroke();
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='bold 26px '+UI_FONT; ctx.fillStyle='#ffd21f'; ctx.fillText('🎰 JACKPOT ROLL',CW/2,py+36);
+    const opts=[2,3,5,10,25]; const shown = R.done ? R.mult : opts[Math.floor(u*16)%opts.length];
+    const big=R.done ? 1+0.15*Math.sin(u*10)*Math.max(0,1-(u-2)) : 1; ctx.save(); ctx.translate(CW/2,py+ph*0.52); ctx.scale(big,big);
+    ctx.font='bold 84px '+UI_FONT; ctx.lineWidth=10; ctx.strokeStyle='rgba(0,0,0,.8)'; ctx.strokeText('×'+shown,0,0); ctx.fillStyle= shown>=10?'#ff2d78':'#ffffff'; ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=25; ctx.fillText('×'+shown,0,0); ctx.restore();
+    ctx.font='bold 18px '+UI_FONT; ctx.fillStyle='#ffe98a'; ctx.fillText(R.done ? ('+'+Math.round(R.earn*(R.mult-1)).toLocaleString('en-US')+' COINS') : ('Overdrive earnings: '+Math.round(R.earn).toLocaleString('en-US')),CW/2,py+ph-30);
+    ctx.restore(); }
 
   if(GS.popupActive){
     // Banner glijdt in over de bovenkant van het bord, blijft even staan en verdwijnt vanzelf. Spelen gaat gewoon door.
@@ -2720,7 +3093,7 @@ function render(now){
   ctx.restore();
 }
 
-if(location.hash==='#debug'){ window.__rf={GS, checkLevelUp, showGameOver, flyCoins, makeHazard, trySpawnHazard, applyTurnStatuses, startResolve, get COLS(){return COLS;}, get ROWS(){return ROWS;}, FUSIONS}; }
+if(location.hash==='#debug'){ window.__rf={GS, startOverdrive, spawnSaveCore, spawnBoss, spawnFog, spawnLava, loadSave, updateHazards, doStep, checkLevelUp, showGameOver, flyCoins, makeHazard, trySpawnHazard, applyTurnStatuses, startResolve, get COLS(){return COLS;}, get ROWS(){return ROWS;}, FUSIONS}; }
 function loop(now){
   const dt=Math.min((now-last)/1000,.05); last=now;
   if(GS.hitstop>0){ GS.hitstop-=dt; }
@@ -2736,20 +3109,18 @@ let recipeIconCache=null; let elementGlossaryBuilt=false;
 function buildElementGlossary(){
   if(elementGlossaryBuilt) return; elementGlossaryBuilt=true;
   const el=document.getElementById('elementGlossary'); if(!el) return;
-  const ICON=30; const tileImg=(spr,size)=>`<img src="${tileSpriteDataURL(spr,size)}" style="width:${size}px;height:${size}px;vertical-align:middle;margin-right:8px;border-radius:4px;" />`;
+  const ICONSZ=30; const tileImg=(spr,size)=>`<img src="${tileSpriteDataURL(spr,size)}" style="width:${size}px;height:${size}px;vertical-align:middle;margin-right:8px;border-radius:4px;" />`;
   const entries=[
-    { spr:SPR.base[F], name:'Fire', col:ECOL[F], desc:'Base element. Solid, reliable points.' },
-    { spr:SPR.base[I], name:'Ice', col:ECOL[I], desc:'Base element. From level 5, Ice left unmatched too long melts into Water.' },
-    { spr:SPR.base[G], name:'Poison', col:ECOL[G], desc:'Base element, worth more than Fire or Ice.' },
-    { spr:SPR.base[E], name:'Electric', col:ECOL[E], desc:'Low points — but every Electric tile you match refills your energy.' },
-    { spr:SPR.base[V], name:'Void', col:ECOL[V], desc:'High points — but Void drains energy on the initial match. Free during cascades!' },
-    { spr:SPR.base[C], name:'Crystal', col:ECOL[C], desc:'Rarest element, biggest payout. Melts downward, turning touching tiles into Void.' },
-    { spr:SPR.base[6], name:'Star', col:ECOL[6], desc:'Created by five in a row (or a 7× cascade). Wakes up on your next move as a Wildcard. Slide it next to a Charged tile or another Star to fuse.' },
-    { spr:SPR.base[7], name:'Water', col:ECOL[7], desc:'Appears when unmatched Ice melts after several turns. Boils away instantly next to Fire — no big match needed.' },
-    { spr:SPR.base[8], name:'Virus', col:ECOL[8], desc:'Risk element. Crawls and leaves Husks. Purge it with a match next to it for a big payout.' },
+    { spr:SPR.base[BOLT], name:'Bolt', col:ECOL[BOLT], desc:'Power. Every Bolt refills energy. 4: sparks · 5: chain lightning · 6+: STORM (energy full).' },
+    { spr:SPR.base[FIRE], name:'Flame', col:ECOL[FIRE], desc:'Explode. 4: 3×3 blast · 5: 5×5 blast · 6+: INFERNO across row and column.' },
+    { spr:SPR.base[ICE], name:'Ice Cube', col:ECOL[ICE], desc:'Freeze. 4: hazards frozen 2 turns · 5: 4 turns + free move · 6+: ICE AGE.' },
+    { spr:SPR.base[WAVE], name:'Wave', col:ECOL[WAVE], desc:'Wash away. 4: half a row · 5: full row · 6+: TSUNAMI (row + column, all Husks).' },
+    { spr:SPR.base[COIN], name:'Coin', col:ECOL[COIN], desc:'Riches. 4: 3 gold tiles · 5: 6 gold tiles · 6+: GOLD RUSH (coins ×3 this move).' },
+    { spr:SPR.base[VX], name:'Vortex', col:ECOL[VX], desc:'Pull in. 4: the ring around it · 5: everything within 2 · 6+: SINGULARITY (all hazards).' },
+    { spr:SPR.base[RAD], name:'Radioactive · L3', col:ECOL[RAD], desc:'Transform. 4: radiation (tiles pay ×2) · 5: mutation · 6+: NUKE.' },
   ];
-  let html=''; for(const en of entries){ html+=`<div class="eg"><div class="nm" style="color:${en.col};">${tileImg(en.spr,ICON)}${en.name}</div><div class="ds">${en.desc}</div></div>`; }
-  html+=`<div class="eg wide"><div class="nm" style="color:#ffffff;">${tileImg(SPR.mega[F],ICON)}⚡ Charged tile</div><div class="ds">Created by matching 4 (or forming a 2×2 block). Match it to release its element’s blast — or slide it next to another Charged tile or Star to FUSE.</div></div>`;
+  let html=''; for(const en of entries){ html+=`<div class="eg"><div class="nm" style="color:${en.col};">${tileImg(en.spr,ICONSZ)}${en.name}</div><div class="ds">${en.desc}</div></div>`; }
+
   el.innerHTML=html;
 }
 
@@ -2759,7 +3130,7 @@ function buildRecipeList(){
   for(const f of FUSIONS){
     const on=fusionsFound.has(f.id); const d=document.createElement('div'); d.className='rc '+(on?'on':'off');
     d.innerHTML='<div class="nm" style="'+(on?'color:'+f.col+';text-shadow:0 0 8px '+f.col+';':'')+'">'+(on?'✦ '+f.n:'??? — undiscovered')+'</div>'+
-      '<div class="ds"><b style="color:#cde">'+f.pair+'</b>'+(on?' — '+f.d:'')+'</div>';
+      '<div class="ds"><b style="color:#cde">'+(f.id==='same'?'Same element ×2':f.id.split(',').map(n=>ENAMES[+n]).join(' + '))+'</b>'+(on?' — '+f.d:'')+'</div>';
     el.appendChild(d);
   }
 }
@@ -2810,16 +3181,28 @@ if(closeHelpBtn) onTap(closeHelpBtn, ()=>{
 });
 
 if (titleScreen) { titleScreen.classList.remove('hidden'); onTap(titleScreen, startGame); } 
-function isUiTarget(e){ const t=e.target; return !!(t && t.closest && t.closest('button, .rc, #relicSelect, #recipes, #helpOverlay, #crtOverlay')); }
+function isUiTarget(e){ const t=e.target; return !!(t && t.closest && t.closest('button, .rc, #relicSelect, #recipes, #helpOverlay, #crtOverlay, #continueBtn')); }
 window.addEventListener('click', (e)=>{ if(!isUiTarget(e)) startGame(); }, { once: true });
 window.addEventListener('touchstart', (e)=>{ if(!isUiTarget(e)) startGame(); }, { once: true });
 
 function backToTitle(){
   const overEl=document.getElementById('over'); if(overEl) overEl.classList.add('hidden');
   GS.state=STATES.TITLE; gameStarted=false;
-  const titleEl=document.getElementById('title'); if(titleEl) titleEl.classList.remove('hidden'); updateTitleBest();
+  const titleEl=document.getElementById('title'); if(titleEl) titleEl.classList.remove('hidden'); updateTitleBest(); refreshSaveButtons();
 }
 const overScreen = document.getElementById('over'); const retryBtn = document.getElementById('retryBtn');
+function continueFromSave(){
+  const sv=loadSave(); if(!sv) return;
+  const overEl=document.getElementById('over'); if(overEl) overEl.classList.add('hidden'); const titleEl=document.getElementById('title'); if(titleEl) titleEl.classList.add('hidden');
+  if(!gameStarted){ gameStarted=true; initAudio(); if(AC&&AC.state==='suspended') AC.resume().catch(()=>{}); }
+  reset(); GS.score=sv.score; GS.displayScore=sv.score; GS.relics=new Set(sv.relics||[]); GS.adrenalineCharges=sv.adrenalineCharges||1; GS.relicLevelBand=sv.relicLevelBand||0;
+  GS.lastAnnouncedLevel=currentLevel(); GS.energy=ENERGY_MAX; initBoard();
+  showPopup('💾 SAVE LOADED', 'Back at level '+currentLevel()+' with '+Math.floor(sv.score).toLocaleString('en-US')+' coins'+(GS.relics.size?' and '+GS.relics.size+' relic'+(GS.relics.size>1?'s':''):'')+'.', '#7df9ff');
+}
+function refreshSaveButtons(){ const sv=loadSave(); const lbl=sv?('💾 CONTINUE · LEVEL '+sv.level):'';
+  for(const id of ['continueBtn','contOverBtn']){ const b=document.getElementById(id); if(b){ b.style.display=sv?'inline-block':'none'; if(sv) b.textContent=lbl; } } }
+{ const cb=document.getElementById('continueBtn'); if(cb) onTap(cb, continueFromSave); const cob=document.getElementById('contOverBtn'); if(cob) onTap(cob, continueFromSave); }
+refreshSaveButtons();
 function playAgain(){ const overEl=document.getElementById('over'); if(overEl) overEl.classList.add('hidden'); reset(); }
 if(retryBtn) onTap(retryBtn, playAgain);
 const menuBtn=document.getElementById('menuBtn'); if(menuBtn) onTap(menuBtn, backToTitle);
