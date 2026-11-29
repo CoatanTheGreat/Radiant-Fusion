@@ -107,8 +107,8 @@
       <div id="recipeList"></div>
       <div class="helpSectionTitle">⚛ Deep Mechanics</div>
       <div id="mechanicsGlossary" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:920px;margin:0 auto;">
-        <div class="eg wide"><div class="nm" style="color:#ff2d78;">🚀 Overdrive &amp; Jackpot Roll</div><div class="ds">Effects, fusions and purged hazards fill the Overdrive meter. When it’s full: 6 moves with all coins ×3 and every match one tier stronger. At the end a Jackpot Roll multiplies everything you earned (×2 up to ×25).</div></div>
-        <div class="eg wide"><div class="nm" style="color:#7df9ff;">💾 Save Core</div><div class="ds">From level 2, now and then. It can’t be matched — hit it with an effect before its dots run out. Saved runs can be continued as often as you like from the title or game-over screen.</div></div>
+        <div class="eg wide"><div class="nm" style="color:#ff2d78;">🚀 Overdrive &amp; Jackpot Roll</div><div class="ds">Effects, fusions and purged hazards fill the Overdrive meter. When it’s full: a 12-second rush — free moves, all coins ×3 and every match one tier stronger. At the end a Jackpot Roll multiplies everything you earned (×2 up to ×25).</div></div>
+        <div class="eg wide"><div class="nm" style="color:#7df9ff;">💾 Save Core</div><div class="ds">From level 2, now and then. It floats in a fixed column and drops one row every move — tiles slide behind it. Hit it with an effect before it falls off the bottom. Saved runs can be continued as often as you like.</div></div>
         <div class="eg"><div class="nm" style="color:#ff3a2a;">☢ Reactor Core · L4</div><div class="ds">Counts down every move. Defuse it with a match next to it — bonus × moves left. At 0: meltdown.</div></div>
         <div class="eg"><div class="nm" style="color:#ff4f8b;">🦠 Virus · L5</div><div class="ds">Crawls one cell per move, leaves dead Husks and splits. Purge it with a match next to it or radiation.</div></div>
         <div class="eg"><div class="nm" style="color:#ff9a3a;">🕳 Black Hole · L6</div><div class="ds">Eats a neighbour every move and gains mass. Harvest payout × mass — but it implodes when too heavy.</div></div>
@@ -264,8 +264,8 @@ function marginalSlideCost(dist){ return 1 + slideCostGrowth()*dist; }
 // Schuifkosten in hele getallen: 1 vakje kost altijd 1 ⚡, elk extra vakje wordt duurder (groeit per level).
 // De sleeplimiet en de echte prijs gebruiken exact dezelfde formule, zodat een zet nooit 'stil' geweigerd wordt.
 function cumulativeSlideCost(d){ d=Math.round(Math.abs(d)); if(d<=0) return 0; const g=slideCostGrowth()*0.5; return Math.max(1, Math.round(d + g*(d*d-d)/2)); }
-function slideCost(d){ const base=cumulativeSlideCost(d); if(base<=0) return 0; if((GS.freeMoves||0)>0) return 0; const m=hasRelic('glass')?1.5:(hasRelic('quantum')?0.6:1); return Math.max(1,Math.round(base*m))+(hasRelic('over')?1:0); }
-function maxPaidDistance(s){ if((GS.freeMoves||0)>0) return Math.max(COLS,ROWS); s=Math.round(Math.max(0,s)); let d=0; while(d<Math.max(COLS,ROWS) && slideCost(d+1)<=s) d++; return d; }
+function slideCost(d){ const base=cumulativeSlideCost(d); if(base<=0) return 0; if((GS.freeMoves||0)>0||GS.hyper) return 0; const m=hasRelic('glass')?1.5:(hasRelic('quantum')?0.6:1); return Math.max(1,Math.round(base*m))+(hasRelic('over')?1:0); }
+function maxPaidDistance(s){ if((GS.freeMoves||0)>0||GS.hyper) return Math.max(COLS,ROWS); s=Math.round(Math.max(0,s)); let d=0; while(d<Math.max(COLS,ROWS) && slideCost(d+1)<=s) d++; return d; }
 const SHAKE_MAX=CONFIG.SHAKE.MAX;
 const SHAKE_MAX_SPECIAL=CONFIG.SHAKE.MAX_SPECIAL;
 const MAX_HOLES=CONFIG.HAZARDS.MAX_HOLES;
@@ -389,7 +389,7 @@ function transposeBoard(){
   for(const h of GS.holes){ const t=h.c; h.c=h.r; h.r=t; }
   for(const m of GS.miasmas){ const t=m.c; m.c=m.r; m.r=t; }
   if(GS.lastSwipe) GS.lastSwipe.axis = GS.lastSwipe.axis==='row'?'col':'row';
-  GS.lastSlideLine=null;
+  GS.lastSlideLine=null; if(GS.saveCore){ const t2=GS.saveCore.c; GS.saveCore.c=clamp(GS.saveCore.r,0,ROWS-1); GS.saveCore.r=clamp(t2,0,COLS-1); }
   if(GS.rescueMove) GS.rescueMove.axis = GS.rescueMove.axis==='row'?'col':'row';
   const t=COLS; COLS=ROWS; ROWS=t;
 }
@@ -489,13 +489,59 @@ const WARP=[]; for(let i=0;i<190;i++) WARP.push({a:Math.random()*Math.PI*2, d:Ma
 function updateWarp(dt){
   const target=clamp((GS.comboChain-1)/8,0,1)+(GS.hyper?0.45:0)+(GS.state===STATES.JACKPOT?1:0);
   GS.warp=(GS.warp||0)+(target-(GS.warp||0))*Math.min(1,dt*(target>(GS.warp||0)?5:0.9));
-  const sp=0.035+GS.warp*1.9;
-  for(const s of WARP){ s.pd=s.d; s.d+=sp*s.z*dt*(0.25+s.d); if(s.d>1.25){ s.d=0.02+Math.random()*0.12; s.pd=s.d; s.a=Math.random()*Math.PI*2; } }
+  const inward=GS.warpInward||0; GS.warpInward=Math.max(0,inward-dt*0.8);
+  const sp=(0.035+GS.warp*1.9)*(inward>0.2?-1.6*inward:1);
+  for(const s of WARP){ s.pd=s.d; s.d+=sp*s.z*dt*(0.25+s.d); if(s.d<0.02){ s.d=1.2; s.a=Math.random()*Math.PI*2; } if(s.d>1.25){ s.d=0.02+Math.random()*0.12; s.pd=s.d; s.a=Math.random()*Math.PI*2; } }
   if(!GS.bgRings) GS.bgRings=[];
   for(const r of GS.bgRings) r.r+=dt*(0.55+0.25*GS.warp);
   GS.bgRings=GS.bgRings.filter(r=>r.r<1.3);
 }
 function bgShock(col){ if(!GS.bgRings) GS.bgRings=[]; if(GS.bgRings.length<7) GS.bgRings.push({r:0.04,col}); }
+/* ---------------------------------------------------------------------
+ * ACHTERGROND-SPEKTAKEL bij grote effecten (5 = medium, 6+ = vol).
+ * Achter het bord: water stijgt, vlammenzee, ijs, onweer, draaikolk, paddenstoelwolk, muntenregen.
+ * Voor het bord: alleen de reuzengolf van de Tsunami en een korte rand-gloed.
+ * ------------------------------------------------------------------- */
+function bgEvent(t,k,x,y){ if(!GS.bgFx) GS.bgFx=[]; const d=t===WAVE?1.6:(t===RAD?2.2:1.8); GS.bgFx.push({t,k,x,y,u:0,d,seed:Math.random()*100});
+  if(t===ICE){ for(let i=0;i<Math.round(40*k);i++){ const p=PART_POOL.acquire(); if(!p) break; p.x=Math.random()*CW; p.y=-20-Math.random()*200; p.vx=(Math.random()-.5)*40; p.vy=80+Math.random()*120; p.col='#e8fbff'; p.life=2.2; p.t=0; p.s=3+Math.random()*4; p.streak=false; } }
+  if(t===COIN){ for(let i=0;i<Math.round(50*k);i++){ const p=PART_POOL.acquire(); if(!p) break; p.x=Math.random()*CW; p.y=-20-Math.random()*300; p.vx=(Math.random()-.5)*60; p.vy=200+Math.random()*200; p.col=i%3?'#ffd21f':'#fff3b0'; p.life=2.4; p.t=0; p.s=6+Math.random()*6; p.streak=false; } } }
+function updateBgFx(dt){ if(!GS.bgFx) return; for(const f of GS.bgFx) f.u+=dt/f.d; GS.bgFx=GS.bgFx.filter(f=>f.u<1); }
+function drawBgFx(pulse,front){
+  if(!GS.bgFx||!GS.bgFx.length) return;
+  for(const f of GS.bgFx){ const env=Math.sin(Math.min(1,f.u)*Math.PI); const k=f.k; ctx.save();
+    if(!front){
+      if(f.t===WAVE){ const lvl=CH*(0.25+0.45*k)*env; const top=CH-lvl; const gr=ctx.createLinearGradient(0,top,0,CH); gr.addColorStop(0,'rgba(120,190,255,.75)'); gr.addColorStop(.2,'rgba(40,110,255,.6)'); gr.addColorStop(1,'rgba(5,20,90,.85)');
+        ctx.fillStyle=gr; ctx.beginPath(); ctx.moveTo(0,CH); for(let x=0;x<=CW;x+=20) ctx.lineTo(x,top+Math.sin(x*0.012+pulse*4)*22*k+Math.sin(x*0.031-pulse*6)*10); ctx.lineTo(CW,CH); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle='rgba(230,245,255,.8)'; ctx.lineWidth=4; ctx.beginPath(); for(let x=0;x<=CW;x+=20){ const yy=top+Math.sin(x*0.012+pulse*4)*22*k+Math.sin(x*0.031-pulse*6)*10; x?ctx.lineTo(x,yy):ctx.moveTo(x,yy); } ctx.stroke(); }
+      else if(f.t===FIRE){ ctx.globalCompositeOperation='lighter'; const n=26; for(let i=0;i<n;i++){ const x=(i+0.5)/n*CW; const h=CH*(0.2+0.4*k)*env*(0.55+0.45*Math.sin(pulse*7+i*1.7+f.seed));
+          const gr=ctx.createLinearGradient(0,CH,0,CH-h); gr.addColorStop(0,'rgba(255,80,20,.8)'); gr.addColorStop(.5,'rgba(255,150,30,.45)'); gr.addColorStop(1,'rgba(255,220,80,0)');
+          ctx.fillStyle=gr; ctx.beginPath(); ctx.moveTo(x-CW/n*0.9,CH); ctx.quadraticCurveTo(x-CW/n*0.2,CH-h*0.6,x+Math.sin(pulse*5+i)*14,CH-h); ctx.quadraticCurveTo(x+CW/n*0.2,CH-h*0.6,x+CW/n*0.9,CH); ctx.fill(); } }
+      else if(f.t===ICE){ const gr=ctx.createRadialGradient(CW/2,CH/2,Math.min(CW,CH)*0.25,CW/2,CH/2,Math.max(CW,CH)*0.7); gr.addColorStop(0,'rgba(200,240,255,0)'); gr.addColorStop(1,`rgba(210,245,255,${0.65*env*k})`); ctx.fillStyle=gr; ctx.fillRect(0,0,CW,CH);
+        ctx.strokeStyle=`rgba(255,255,255,${0.6*env})`; ctx.lineWidth=2; for(let i=0;i<14;i++){ const ex=(i%2?0:CW), ey=((i*97+f.seed*13)%CH); ctx.beginPath(); let x=ex,y=ey; ctx.moveTo(x,y); for(let j=0;j<6;j++){ x+=(ex?-1:1)*(18+j*6)*env; y+=Math.sin(i+j)*16; ctx.lineTo(x,y); } ctx.stroke(); } }
+      else if(f.t===BOLT){ ctx.fillStyle=`rgba(255,250,200,${0.18*env*k*(Math.random()<0.3?2:0.6)})`; ctx.fillRect(0,0,CW,CH); ctx.globalCompositeOperation='lighter';
+        if(Math.random()<0.5*k){ const tx=Math.random()*CW; let x=tx, y=0; ctx.strokeStyle='#fffbd6'; ctx.lineWidth=3+3*k; ctx.shadowColor='#ffe94a'; ctx.shadowBlur=20; ctx.beginPath(); ctx.moveTo(x,y); while(y<CH*0.9){ x+=(Math.random()-.5)*80; y+=40+Math.random()*50; ctx.lineTo(x,y); } ctx.stroke(); } }
+      else if(f.t===VX){ ctx.globalCompositeOperation='lighter'; const cx=GX+GW/2, cy=GY+GH/2; const R=Math.max(CW,CH)*0.75; for(let arm=0;arm<5;arm++){ ctx.beginPath(); for(let i=0;i<=40;i++){ const t2=i/40; const a=arm*Math.PI*2/5+t2*5-pulse*3*k; const r=R*(1-t2)*(0.4+0.6*env); const x=cx+Math.cos(a)*r, y=cy+Math.sin(a)*r; i?ctx.lineTo(x,y):ctx.moveTo(x,y); }
+          ctx.strokeStyle=`rgba(196,92,255,${0.45*env})`; ctx.lineWidth=18*k; ctx.stroke(); ctx.strokeStyle=`rgba(255,220,255,${0.5*env})`; ctx.lineWidth=3; ctx.stroke(); } GS.warpInward=Math.max(GS.warpInward||0,env*k); }
+      else if(f.t===RAD){ const cx=GX+GW/2; const base=GY+GH*0.95; const rise=Math.min(1,f.u*2.2); const capY=base-CH*0.55*rise*(0.6+0.4*k); const capR=(120+220*k)*(0.4+0.6*rise);
+        ctx.globalAlpha=Math.min(1,env*1.4);
+        let gr=ctx.createLinearGradient(0,capY,0,base); gr.addColorStop(0,'rgba(255,200,90,.9)'); gr.addColorStop(1,'rgba(120,80,60,.6)'); ctx.fillStyle=gr; ctx.fillRect(cx-capR*0.18,capY,capR*0.36,base-capY);
+        gr=ctx.createRadialGradient(cx,capY,capR*0.1,cx,capY,capR); gr.addColorStop(0,'rgba(255,255,200,1)'); gr.addColorStop(.35,'rgba(255,150,40,.95)'); gr.addColorStop(.7,'rgba(140,90,70,.85)'); gr.addColorStop(1,'rgba(80,60,60,0)');
+        ctx.fillStyle=gr; ctx.beginPath(); ctx.ellipse(cx,capY,capR,capR*0.62,0,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle=`rgba(200,255,140,${0.6*(1-f.u)})`; ctx.lineWidth=10; ctx.beginPath(); ctx.arc(cx,base,f.u*Math.max(CW,CH),0,Math.PI*2); ctx.stroke(); }
+      else if(f.t===COIN){ ctx.globalCompositeOperation='lighter'; const gr=ctx.createRadialGradient(CW/2,0,10,CW/2,0,CH); gr.addColorStop(0,`rgba(255,210,60,${0.35*env*k})`); gr.addColorStop(1,'rgba(255,180,0,0)'); ctx.fillStyle=gr; ctx.fillRect(0,0,CW,CH); }
+    } else {
+      if(f.t===WAVE&&k>0.9&&f.u<0.75){ const u=f.u/0.75; const x=-CW*0.35+u*CW*1.7; const h=GH*1.25; const base=GY+GH+40;
+        ctx.globalAlpha=0.82*Math.sin(u*Math.PI);
+        const gr=ctx.createLinearGradient(x-CW*0.5,0,x+80,0); gr.addColorStop(0,'rgba(20,60,180,0)'); gr.addColorStop(.7,'rgba(40,120,255,.85)'); gr.addColorStop(1,'rgba(200,235,255,.95)');
+        ctx.fillStyle=gr; ctx.beginPath(); ctx.moveTo(x-CW*0.5,base); ctx.lineTo(x-CW*0.5,base-h*0.55); ctx.bezierCurveTo(x-CW*0.2,base-h*0.6,x-60,base-h*1.05,x+40,base-h*0.95);
+        ctx.bezierCurveTo(x+130,base-h*0.85,x+120,base-h*0.55,x+50,base-h*0.6); ctx.bezierCurveTo(x+10,base-h*0.62,x+60,base-h*0.2,x+110,base); ctx.closePath(); ctx.fill();
+        ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=8; ctx.beginPath(); ctx.moveTo(x-140,base-h*0.8); ctx.bezierCurveTo(x-40,base-h*1.05,x+80,base-h*1.0,x+110,base-h*0.75); ctx.stroke();
+        for(let i=0;i<6;i++){ ctx.fillStyle='rgba(255,255,255,.85)'; ctx.beginPath(); ctx.arc(x+60+Math.sin(pulse*9+i)*40,base-h*(0.85+0.12*Math.sin(i*2)),6+i%3*3,0,Math.PI*2); ctx.fill(); } }
+      if(f.t===FIRE&&k>0.9){ ctx.globalCompositeOperation='lighter'; ctx.strokeStyle=`rgba(255,110,30,${0.6*env})`; ctx.lineWidth=26*env; ctx.shadowColor='#ff4a30'; ctx.shadowBlur=40; ctx.strokeRect(GX-10,GY-10,GW+20,GH+20); }
+      if(f.t===ICE&&k>0.9){ ctx.strokeStyle=`rgba(230,250,255,${0.7*env})`; ctx.lineWidth=10*env; ctx.strokeRect(GX-6,GY-6,GW+12,GH+12); }
+    }
+    ctx.restore(); }
+}
 function drawWarpBackground(pulse){
   const w=GS.warp||0; const cx=GX+GW/2, cy=GY+GH/2; const R=Math.hypot(CW,CH)*0.55;
   // Aurora-linten boven en onder (alleen bij hoge combo's / hyperdrive)
@@ -520,6 +566,7 @@ function drawWarpBackground(pulse){
     ctx.strokeStyle = w>0.3 ? `hsl(${(i*9+GS.bgClock*90)%360},100%,${70+20*(1-w)}%)` : '#cfe6ff';
     ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x1,y1); ctx.stroke(); }
   ctx.restore();
+  drawBgFx(pulse,false);
   // Donker bordpaneel zodat het spektakel nooit de leesbaarheid van de tegels raakt
   ctx.save(); ctx.fillStyle='rgba(3,5,14,0.86)'; ctx.shadowColor= w>0.2 ? `hsla(${(GS.bgClock*90)%360},100%,60%,${0.25+0.5*w})` : 'rgba(80,140,255,.15)'; ctx.shadowBlur=20+50*w;
   ctx.beginPath(); if(ctx.roundRect) ctx.roundRect(GX-8,GY-8,GW+16,GH+16,14); else ctx.rect(GX-8,GY-8,GW+16,GH+16); ctx.fill(); ctx.restore();
@@ -881,7 +928,7 @@ function newTile(){
   const _bombChance=featureOn('bombs') ? 0.03 : 0;
   const tile={t,mega:false,dormant:false,gold:false,bomb:_bombChance>0&&Math.random()<_bombChance,fall:0,turnsOnBoard:0};
   if(!tile.bomb&&!GS.tut.active&&Math.random()<RNG_DROP_CHANCE){
-    tile.gold=true; tile.luckyDrop=true; 
+    tile.luckyDrop=false; 
   }
   return tile;
 }
@@ -912,7 +959,7 @@ function reset(){
   GS.darkDimension=0; GS.darkDimensionMax=0; GS.darkDimensionThisRun=false;
   GS.moveCount=0; GS.lastSwipe=null; GS.echoActive=false; GS.echoDoneForMove=0;
   GS.adrenalineCharges=1; GS.adrenalineUsed=0; GS.telegraphs=[];
-  GS.od=0; GS.odReady=false; GS.hyperMoves=0; GS.odEarn=0; GS.roll=null; GS.boss=null; GS.fogs=[]; GS.lavas=[]; GS.freeMoves=0; GS.freezeAll=0; GS.movesSinceSave=8; GS.turnCoinMult=1; GS.turnFx=[];
+  GS.od=0; GS.odReady=false; GS.hyperMoves=0; GS.odEarn=0; GS.roll=null; GS.boss=null; GS.fogs=[]; GS.lavas=[]; GS.freeMoves=0; GS.freezeAll=0; GS.movesSinceSave=8; GS.saveCore=null; GS.bgFx=[]; GS.turnCoinMult=1; GS.turnFx=[];
   initBoard(); GS.state=STATES.IDLE;
 }
 boardReady=false; resize(); initBoard(); boardReady=true;
@@ -1283,9 +1330,10 @@ function updateHazards(){
   const frozenAll=(GS.freezeAll||0)>0; if(frozenAll) GS.freezeAll--;
   if(GS.turnNr%freq===0) trySpawnHazard();
   // Save Core
-  GS.movesSinceSave=(GS.movesSinceSave||0)+1; let hasSave=false;
-  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&cl.t===SAVE){ hasSave=true; cl.life--; if(cl.life<=0){ cl.t=ELEMENTS_BASE[rnd(6)]; fxCloud(cX(c)+T/2,cY(r)+T/2,'#7df9ff'); addText(cX(c)+T/2,cY(r)+T/2-20,'SAVE LOST','#7df9ff',24); } } }
-  if(featureOn('save')&&!hasSave&&GS.movesSinceSave>=18){ GS.movesSinceSave=0; spawnSaveCore(); }
+  GS.movesSinceSave=(GS.movesSinceSave||0)+1;
+  if(GS.saveCore){ const sc=GS.saveCore; sc.r++; sc.drop=1;
+    if(sc.r>=ROWS){ fxCloud(cX(sc.c)+T/2,cY(ROWS-1)+T,'#7df9ff'); addText(cX(sc.c)+T/2,cY(ROWS-1)+T/2,'SAVE LOST','#7df9ff',30); GS.saveCore=null; GS.movesSinceSave=6; } }
+  if(featureOn('save')&&!GS.saveCore&&GS.movesSinceSave>=18){ GS.movesSinceSave=0; spawnSaveCore(); }
   if(!frozenAll){ moveFogs(); updateLava(); }
   // Leeches & glitches
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(!cl) continue;
@@ -1442,7 +1490,7 @@ function doStep(){
       for(const [c,r] of g.cells){ rm.add(key(c,r)); matched.add(key(c,r)); } }
 
     mem.currentCreations = [];
-    GS.matchFlashRm = new Set([...rm]); GS.matchFlashT = MATCH_FLASH_DUR; GS.state=STATES.MATCH_FLASH;
+    GS.matchFlashRm = new Set([...rm]); GS.matchFlashT = MATCH_FLASH_DUR*(GS.hyper?0.55:1); GS.state=STATES.MATCH_FLASH;
     mem.currentGroups = groups; mem.currentGid = gid; mem.currentMega5 = mega5; mem.currentMatched = matched;
   }
   else if(fused||boardHasNulls()){ gravity(); GS.state=STATES.FALL; }
@@ -1560,7 +1608,9 @@ function processRemovals() {
 
     for(const k of matched){ const [c,r]=k.split(',').map(Number);
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nc=c+dx,nr=r+dy; if(inGrid(nc,nr)&&isHazard(GS.board[nr][nc])) rm.add(key(nc,nr)); } }
+    GS.effectThisStep=false;
     applyElementEffects(groups, rm);
+    if(GS.saveCore){ const sk=key(GS.saveCore.c,GS.saveCore.r); if(rm.has(sk)&&(!matched.has(sk)||GS.effectThisStep)){ const sc=GS.saveCore; GS.saveCore=null; saveProgress(sc.c,sc.r); } }
     const sizeBonus = {};
     for(const g of groups){
       const bonus = 1 + 0.15 * Math.max(0, g.cells.length - 3);
@@ -1641,8 +1691,8 @@ function groupInfo(g){
 }
 function hazardCells(includeHusk){ const out=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&(cl.t===PZ||cl.t===BH||cl.t===CORE||cl.t===LEECH||cl.t===GLITCH||(includeHusk&&cl.t===HUSK))) out.push([c,r]); } return out; }
 function freezeHazards(turns){ for(const [c,r] of hazardCells(false)){ const cl=GS.board[r][c]; cl.frozen=Math.max(cl.frozen||0,turns+(hasRelic('cryo')?2:0)); fxFrost(cX(c)+T/2,cY(r)+T/2); } GS.freezeAll=Math.max(GS.freezeAll||0,turns); }
-function makeGold(n,exclude){ const pool=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&ELEMENT_SET.has(cl.t)&&!cl.gold&&!(exclude&&exclude.has(key(c,r)))) pool.push([c,r]); }
-  for(let i=0;i<n&&pool.length;i++){ const [c,r]=pool.splice(rnd(pool.length),1)[0]; GS.board[r][c].gold=true; burst(cX(c)+T/2,cY(r)+T/2,'#ffd21f',8); fxRing(cX(c)+T/2,cY(r)+T/2,'#ffd21f',T*.6); } }
+function makeGold(n,exclude){ const pool=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&ELEMENT_SET.has(cl.t)&&cl.t!==COIN&&!(exclude&&exclude.has(key(c,r)))) pool.push([c,r]); }
+  for(let i=0;i<n&&pool.length;i++){ const [c,r]=pool.splice(rnd(pool.length),1)[0]; GS.board[r][c].t=COIN; GS.board[r][c].gold=false; burst(cX(c)+T/2,cY(r)+T/2,'#ffd21f',8); fxRing(cX(c)+T/2,cY(r)+T/2,'#ffd21f',T*.6); } }
 function zapRandom(rm,n,fromX,fromY,col,preferHazards){
   const pool=[]; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(GS.board[r][c]&&!rm.has(key(c,r))&&GS.board[r][c].t!==SAVE) pool.push([c,r]);
   const hz=preferHazards?hazardCells(false).filter(([c,r])=>!rm.has(key(c,r))):[];
@@ -1661,10 +1711,10 @@ function fxNuke(x,y){ fxRing(x,y,'#ffffff',T*4); fxRing(x,y,'#7dff2a',T*3); fxIm
   flashScreen('#c8ff8a',0.7); boom(2.6); GS.shake=26; GS.shakeSpecial=true; }
 
 function applyEffect(e,rm){
-  let tier=e.tier; if(GS.hyper) tier=Math.min(3,tier+1); if(tier<=0) return;
+  let tier=e.tier; if(GS.hyper) tier=Math.min(3,tier+1); if(tier<=0) return; GS.effectThisStep=true;
   if(hasRelic('stellar')&&tier===1&&e.t!==BOLT) tier=1;
   const px=cX(e.c)+T/2, py=cY(e.r)+T/2; const col=ECOL[e.t];
-  const label=(nm)=>{ addText(px,py-30,nm,col,tier===3?44:(tier===2?34:26)); fxRing(px,py,col,T*(1+tier*0.8)); bgShock(col); };
+  const label=(nm)=>{ addText(px,py-30,nm,col,tier===3?52:(tier===2?38:26)); fxRing(px,py,col,T*(1+tier*0.8)); bgShock(col); if(tier>=2) bgEvent(e.t,tier===3?1:0.55,px,py); };
   addOD([0,8,15,25][tier]); bossHit([0,1,2,4][tier],px,py,col);
   switch(e.t){
     case BOLT:
@@ -1691,9 +1741,9 @@ function applyEffect(e,rm){
       if(e.horiz||tier===3) fxWaveRow(e.r); if(!e.horiz||tier===3) fxLaser(px,GY,px,GY+GH,'#3b82ff');
       clearFogNear(e.c,e.r,tier); clearLavaNear(rm,e.r); boom(1.2); break;
     case COIN:
-      if(tier===1){ makeGold(3,rm); label('🪙 GOLD'); }
-      else if(tier===2){ makeGold(6,rm); label('🪙 TREASURE'); }
-      else { GS.turnCoinMult=3; makeGold(6,rm); label('🪙 GOLD RUSH ×3'); flashScreen('#ffb020',0.4); }
+      if(tier===1){ flyCoins(px,py,250,'#ffd21f'); makeGold(3,rm); label('🪙 COIN SHOWER'); }
+      else if(tier===2){ flyCoins(px,py,600,'#ffd21f'); for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&cl.t===COIN){ rm.add(key(c,r)); fxSuck(cX(c)+T/2,cY(r)+T/2,VAULT_X,VAULT_Y); } } label('🪙 TREASURE · ALL COINS'); }
+      else { GS.turnCoinMult=3; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&cl.t===COIN) rm.add(key(c,r)); } makeGold(8,rm); flyCoins(px,py,1500,'#ffd21f'); label('🪙 GOLD RUSH ×3'); }
       tone(900,1800,.25,'triangle',.12); break;
     case VX:
       if(tier===1){ collectArea(rm,e.c,e.r,1); label('🌀 PULL'); }
@@ -1714,16 +1764,16 @@ const FUSIONS=[
   {id:'0,1', n:'Plasma Cross',    col:'#ff4fa0', ops:['diag','row'],              d:'Plasma lances burn both diagonals and the row.'},
   {id:'0,2', n:'Cryo Shock',      col:'#bdf3ff', ops:['freeze4','chain10'],       d:'Freezes every hazard and lightning hunts them down.'},
   {id:'0,3', n:'Storm Surge',     col:'#5ab0ff', ops:['rowcolA','rowcolB'],       d:'Electrified water floods both rows and columns.'},
-  {id:'0,4', n:'Golden Circuit',  col:'#ffd21f', ops:['gold8','energy10'],        d:'8 tiles turn gold and +10 ⚡.'},
+  {id:'0,4', n:'Golden Circuit',  col:'#ffd21f', ops:['gold8','energy10'],        d:'8 tiles turn into Coins and +10 ⚡.'},
   {id:'0,5', n:'Ion Vortex',      col:'#e0a0ff', ops:['allType:0','energyFull'],  d:'Pulls every Bolt off the board — energy full.'},
   {id:'0,7', n:'Fusion Reactor',  col:'#b6ff4a', ops:['energyFull','free3','radius2'], d:'Energy full and your next 3 moves are free.'},
   {id:'1,2', n:'Steam Geyser',    col:'#e8fbff', ops:['area2','energy6','husks'], d:'5×5 superheated steam, +6 ⚡, Husks melt.'},
   {id:'1,3', n:'Boiling Sea',     col:'#ff8a6a', ops:['bottom3','husks'],         d:'The bottom three rows boil away.'},
-  {id:'1,4', n:'Molten Gold',     col:'#ffb020', ops:['gold10','area1'],          d:'10 tiles melt into gold.'},
+  {id:'1,4', n:'Molten Gold',     col:'#ffb020', ops:['gold10','area1'],          d:'10 tiles melt into Coins.'},
   {id:'1,5', n:'Firestorm',       col:'#ff6a3a', ops:['radius3'],                 d:'A spinning firestorm clears everything within 3.'},
   {id:'1,7', n:'Meltdown Nova',   col:'#c8ff4a', ops:['radius4','nuke'],          d:'A nuclear fireball with radius 4.'},
   {id:'2,3', n:'Glacier',         col:'#9ee8ff', ops:['freeze5','husks','rows3'], d:'Hazards frozen 5 turns; three rows shatter.'},
-  {id:'2,4', n:'Golden Frost',    col:'#ffe27a', ops:['gold10','freeze3'],        d:'10 tiles turn gold; hazards freeze 3 turns.'},
+  {id:'2,4', n:'Golden Frost',    col:'#ffe27a', ops:['gold10','freeze3'],        d:'10 tiles turn into Coins; hazards freeze 3 turns.'},
   {id:'2,5', n:'Blizzard Spiral', col:'#d6f6ff', ops:['allType:2','radius2'],     d:'Every Ice tile spirals away.'},
   {id:'2,7', n:'Cryo Mutation',   col:'#a0ffe0', ops:['hazToCoin','freeze3'],     d:'Every hazard mutates into a Coin.'},
   {id:'3,4', n:'Treasure Tide',   col:'#ffd27a', ops:['allType:4','coin3'],       d:'Every Coin washes into the vault — coins ×3 this move.'},
@@ -1737,7 +1787,7 @@ const FUSIONS=[
 let fusionsFound=new Set(JSON.parse(store.get('rf_fusions2')||'[]'));
 function fusionDef(a,b){ if(a===b) return FUSIONS.find(f=>f.id==='same'); return FUSIONS.find(f=>f.id===Math.min(a,b)+','+Math.max(a,b)); }
 function applyFusion(A,B,rm){
-  const def=fusionDef(A.t,B.t); if(!def) return false;
+  const def=fusionDef(A.t,B.t); if(!def) return false; GS.effectThisStep=true;
   const ax=cX(A.c)+T/2, ay=cY(A.r)+T/2, bx=cX(B.c)+T/2, by=cY(B.r)+T/2; const mx=(ax+bx)/2, my=(ay+by)/2;
   const mc=clamp(Math.round((A.c+B.c)/2),0,COLS-1), mr=clamp(Math.round((A.r+B.r)/2),0,ROWS-1);
   fxFuseLink(ax,ay,bx,by,def.col);
@@ -1757,7 +1807,7 @@ function applyFusion(A,B,rm){
     else if(nm.startsWith('chain')){ zapRandom(rm,+nm.slice(5),mx,my,def.col,true); }
     else if(nm==='husks'){ for(const [c,r] of hazardCells(true)) if(GS.board[r][c].t===HUSK) rm.add(key(c,r)); GS.lavas=[]; }
     else if(nm==='allType'){ const t=+arg; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(GS.board[r][c]&&GS.board[r][c].t===t){ rm.add(key(c,r)); fxSuck(cX(c)+T/2,cY(r)+T/2,mx,my); } }
-    else if(nm==='hazToCoin'){ for(const [c,r] of hazardCells(true)){ const cl=GS.board[r][c]; cl.t=COIN; cl.frozen=0; cl.gold=true; fxRing(cX(c)+T/2,cY(r)+T/2,'#ffb020',T); } }
+    else if(nm==='hazToCoin'){ for(const [c,r] of hazardCells(true)){ const cl=GS.board[r][c]; cl.t=COIN; cl.frozen=0; cl.gold=false; fxRing(cX(c)+T/2,cY(r)+T/2,'#ffb020',T); } }
     else if(nm==='coin3'){ GS.turnCoinMult=3; }
     else if(nm==='vault2'){ GS.vaultCoins*=2; GS.vaultPulse=2; GS.vaultFlash=1; addText(VAULT_X,VAULT_Y-90,'VAULT ×2','#ffd21f',36); }
     else if(nm==='toCoin12'){ mutate(rm,mc,mr,12,COIN); }
@@ -1793,12 +1843,18 @@ function fxWaveRow(r){ const f=FX_POOL.acquire(); if(!f) return; f.k='wave'; f.y
  * OVERDRIVE + JACKPOT-ROL: vul de meter met je eigen acties; vol = 6 zetten ×3 munten en effecten +1 niveau.
  * Aan het eind draait een jackpotrol over alles wat je tijdens Overdrive verdiende.
  * ------------------------------------------------------------------- */
-const OD_MOVES=6;
+const OD_MOVES=6, OD_TIME=12;
 function addOD(n){ if(GS.hyper||GS.tut.active) return; GS.od=Math.min(100,(GS.od||0)+n*(hasRelic('stellar')?1.5:1)); if(GS.od>=100) GS.odReady=true; }
 function startOverdrive(){
-  GS.hyper=true; GS.hyperMoves=OD_MOVES; GS.odEarn=0; GS.od=0; GS.odReady=false;
-  showPopup('🚀 OVERDRIVE!', 'Next '+OD_MOVES+' moves: all coins ×3 and every match is one tier stronger. A jackpot roll waits at the end!', '#ff2d78');
+  GS.hyper=true; GS.odTime=OD_TIME; GS.odTick=OD_TIME; GS.hyperMoves=99; GS.odEarn=0; GS.od=0; GS.odReady=false;
+  addText(CW/2,GY+GH*0.42,'🚀 OVERDRIVE!','#ff2d78',64); addText(CW/2,GY+GH*0.42+70,'FREE MOVES · ×3 COINS · GO GO GO!','#ffd21f',30); hintOnce('od','🚀 OVERDRIVE: '+OD_TIME+' seconds of free moves, ×3 coins and stronger effects. Swipe as fast as you can — a jackpot roll waits at the end!');
   boom(1.8); GS.shake=14; GS.shakeSpecial=true; flashScreen('#ff2d78',0.5); bgShock('#ff2d78'); sfx.ready();
+}
+function endOverdrive(){ GS.hyper=false; GS.odTime=0; addText(CW/2,GY+GH*0.4,'⏱ TIME!','#ff2d78',60); boom(1.6); startJackpotRoll(); }
+function updateOverdriveClock(realDt){
+  if(!GS.hyper) return; const rate = awaitingPlayerInput() ? 1 : 0.5; GS.odTime-=realDt*rate;
+  const secs=Math.ceil(GS.odTime); if(secs<GS.odTick){ GS.odTick=secs; if(secs>0){ tone(secs<=3?1400:900,0,.07,'square',secs<=3?.14:.08); if(secs<=3){ GS.shake=Math.max(GS.shake,5); bgShock('#ff2d78'); } } }
+  if(GS.odTime<=0 && GS.state===STATES.IDLE){ endOverdrive(); }
 }
 const ROLL_TABLE=[[2,40],[3,30],[5,18],[10,9],[25,3]];
 function startJackpotRoll(){
@@ -1819,14 +1875,13 @@ function updateRoll(dt){
  * SAVE CORE: verschijnt af en toe, alleen te raken met effecten. Geraakt = voortgang opgeslagen.
  * ------------------------------------------------------------------- */
 function spawnSaveCore(){
-  const cand=plainCells(); if(!cand.length) return; const [c,r]=cand[rnd(cand.length)]; const cl=GS.board[r][c];
-  cl.t=SAVE; cl.life=8; cl.gold=false; cl.mega=false; cl.bomb=false; cl.irr=0;
+  const c=1+rnd(COLS-2), r=0; GS.saveCore={c,r};
   const px=cX(c)+T/2, py=cY(r)+T/2; fxRing(px,py,'#7df9ff',T*1.8); burst(px,py,'#7df9ff',20); addText(px,py-34,'💾 SAVE CORE','#7df9ff',30); sfx.ready();
-  hintOnce('save','💾 A SAVE CORE appeared! It can’t be matched — hit it with an effect (a 4+ match, fusion…) before the dots run out to save your progress.');
+  hintOnce('save','💾 A SAVE CORE! It floats in its column and drops one row every move — tiles slide behind it. Hit it with an effect (4+ match, fusion…) before it falls off the bottom to save!');
 }
 function saveProgress(c,r){
   const data={score:Math.floor(GS.score+GS.vaultCoins), relics:[...GS.relics], level:currentLevel(), adrenalineCharges:GS.adrenalineCharges, relicLevelBand:GS.relicLevelBand, at:Date.now()};
-  store.set('rf_save',JSON.stringify(data));
+  store.set('rf_save',JSON.stringify(data)); GS.movesSinceSave=0;
   const px=cX(c)+T/2, py=cY(r)+T/2; fxRing(px,py,'#7df9ff',T*3); fxRing(px,py,'#ffffff',T*2); for(let i=0;i<3;i++) burst(px,py,['#7df9ff','#ffffff','#2bd6ff'][i],24);
   addText(CW/2,GY+GH*0.45,'💾 PROGRESS SAVED','#7df9ff',52); flashScreen('#7df9ff',0.45); hitstop(0.12); sfx.unlock(); bgShock('#7df9ff');
   toast('💾 Saved at level '+data.level+' · '+data.score.toLocaleString('en-US')+' coins');
@@ -1857,7 +1912,7 @@ function spawnFog(){ if(!GS.fogs) GS.fogs=[]; GS.fogs.push({c:rnd(COLS-1), r:rnd
 function moveFogs(){ for(const f of (GS.fogs||[])){ const d=[[1,0],[-1,0],[0,1],[0,-1]][rnd(4)]; f.c=clamp(f.c+d[0],0,COLS-2); f.r=clamp(f.r+d[1],0,ROWS-2); } }
 function clearFogNear(c,r,tier){ if(!GS.fogs||!GS.fogs.length) return; const reach=1+tier;
   GS.fogs=GS.fogs.filter(f=>{ const hit=Math.abs(f.c+0.5-c)<=reach+0.5&&Math.abs(f.r+0.5-r)<=reach+0.5; if(hit){ const px=cX(f.c)+T, py=cY(f.r)+T;
-    for(let rr=f.r;rr<=f.r+1;rr++)for(let cc=f.c;cc<=f.c+1;cc++){ const cl=GS.board[rr]&&GS.board[rr][cc]; if(cl&&ELEMENT_SET.has(cl.t)&&Math.random()<0.75){ cl.gold=true; } }
+    for(let rr=f.r;rr<=f.r+1;rr++)for(let cc=f.c;cc<=f.c+1;cc++){ const cl=GS.board[rr]&&GS.board[rr][cc]; if(cl&&ELEMENT_SET.has(cl.t)&&Math.random()<0.75){ cl.t=COIN; } }
     fxCloud(px,py,'#d8e4ff'); addText(px,py-30,'🌫 TREASURE REVEALED','#ffd21f',28); flyCoins(px,py,300,'#ffd21f'); } return !hit; }); }
 function spawnLava(){ if(!GS.lavas) GS.lavas=[]; const dir=Math.random()<.5?1:-1; const r=rnd(ROWS); const c=dir>0?0:COLS-1; GS.lavas.push({r,dir,cells:[{c,age:0}],len:5+Math.min(3,Math.floor((currentLevel()-9)/3)),life:0});
   hintOnce('lava','🌋 A LAVA CRACK crawls along a row and burns tiles (−⚡). Cool it with Ice to turn it into gold, or wash it away with a Wave.'); }
@@ -1865,7 +1920,7 @@ function updateLava(){ if(!GS.lavas) return; for(const L2 of GS.lavas){ L2.life+
     for(const cl of L2.cells){ cl.age++; if(cl.age===2){ const t=GS.board[L2.r]&&GS.board[L2.r][cl.c]; if(t&&t.t!==SAVE){ destroyOne(L2.r!==undefined?cl.c:0,L2.r,'#ff6a1a',false); GS.energy=clamp(GS.energy-1,0,ENERGY_MAX); addText(cX(cl.c)+T/2,cY(L2.r)+T/2-20,'−1 ⚡','#ff6a3a',22); } } }
     if(L2.cells.length<L2.len){ const last=L2.cells[L2.cells.length-1]; const nc=last.c+L2.dir; if(nc>=0&&nc<COLS) L2.cells.push({c:nc,age:0}); } }
   GS.lavas=GS.lavas.filter(L2=>L2.life<L2.len+4); }
-function coolLava(rm){ if(!GS.lavas||!GS.lavas.length) return; for(const L2 of GS.lavas){ for(const cl of L2.cells){ const t=GS.board[L2.r]&&GS.board[L2.r][cl.c]; if(t&&ELEMENT_SET.has(t.t)) t.gold=true; fxFrost(cX(cl.c)+T/2,cY(L2.r)+T/2); } addText(GX+GW/2,cY(L2.r)+T/2,'❄ LAVA → GOLD','#ffd21f',30); } GS.lavas=[]; }
+function coolLava(rm){ if(!GS.lavas||!GS.lavas.length) return; for(const L2 of GS.lavas){ for(const cl of L2.cells){ const t=GS.board[L2.r]&&GS.board[L2.r][cl.c]; if(t&&ELEMENT_SET.has(t.t)) t.t=COIN; fxFrost(cX(cl.c)+T/2,cY(L2.r)+T/2); } addText(GX+GW/2,cY(L2.r)+T/2,'❄ LAVA → COINS','#ffd21f',30); } GS.lavas=[]; }
 function clearLavaNear(rm,r){ if(!GS.lavas) return; GS.lavas=GS.lavas.filter(L2=>{ if(Math.abs(L2.r-r)<=1){ fxCloud(GX+GW/2,cY(L2.r)+T/2,'#ffffff'); addText(GX+GW/2,cY(L2.r)+T/2,'💨 LAVA COOLED','#ffffff',26); return false; } return true; }); }
 function dangerCount(){ return hazardCells(false).length + (GS.fogs?GS.fogs.length:0) + (GS.lavas?GS.lavas.length:0) + (GS.boss?1:0); }
 function dangerMult(){ return dangerCount()>=3 ? 1.5 : 1; }
@@ -1987,7 +2042,7 @@ function endResolve(){
   if(GS.currentTurnIsSlide) applyTurnStatuses();
   if(GS.hazardGravity||boardHasNulls()){ GS.hazardGravity=false; if(boardHasNulls()){ gravity(); GS.state=STATES.FALL; GS.currentTurnIsSlide=false; return; } }
   checkLevelUp();
-  if(GS.hyper&&GS.hyperMoves<=0){ GS.hyper=false; startJackpotRoll(); GS.turnCoinMult=1; return; }
+  if(GS.hyper&&GS.odTime<=0){ endOverdrive(); GS.turnCoinMult=1; return; }
   if(GS.odReady&&!GS.hyper) startOverdrive();
   GS.turnCoinMult=1;
   GS.idleT=0; GS.idleWarned=false;
@@ -2168,13 +2223,12 @@ function startResolve(isSlide){
   GS.jackpotArmed=false; GS.bombBoomsThisTurn=0; GS.moveEarned=0;
   GS.bigChainElems.clear(); GS.reactionsThisTurn=0; GS.turnRemovedTotal=0; GS.turnBestCombo=0; 
   GS.currentTurnIsSlide = isSlide; GS.turnFx=[]; GS.fusedThisTurn=false; GS.turnCoinMult=1;
-  if(isSlide&&GS.hyper&&!GS.echoActive) GS.hyperMoves--;
   if(isSlide) {
       for(let r=0; r<ROWS; r++) for(let c=0; c<COLS; c++) {
           if (GS.board[r][c] && GS.board[r][c].t === 6) GS.board[r][c].dormant = false;
       }
   }
-  GS.state=STATES.RESOLVE; GS.stepDelay=.25;
+  GS.state=STATES.RESOLVE; GS.stepDelay=GS.hyper?.08:.25;
 }
 function startHyper(){
   if(GS.jackpotArmed||GS.hyper) return; 
@@ -2387,7 +2441,7 @@ function onUp(e){
       if(GS.energy<=0){ GS.energyFlash=.2; }
     }
   }
-  if(shift!==0&&(GS.freeMoves||0)>0&&!GS.lastChanceActive){ GS.freeMoves--; addText(GX+GW/2,GY+GH-30,'FREE MOVE','#b6ff4a',28); }
+  if(shift!==0&&(GS.freeMoves||0)>0&&!GS.hyper&&!GS.lastChanceActive){ GS.freeMoves--; addText(GX+GW/2,GY+GH-30,'FREE MOVE','#b6ff4a',28); }
   if(shift!==0&&!GS.echoActive){ GS.moveCount++; GS.lastSwipe={axis:GS.drag.axis, idx:GS.drag.idx, shift}; }
   GS.lastSlideLine = shift!==0 ? {axis:GS.drag.axis, idx:GS.drag.idx} : null;
   const touchCell=(shift!==0&&GS.drag.sr!=null&&GS.drag.sc!=null&&inGrid(GS.drag.sc,GS.drag.sr))?GS.board[GS.drag.sr][GS.drag.sc]:null;
@@ -2417,7 +2471,7 @@ function update(realDt){
   const bgTarget = 1 + Math.min(GS.comboChain, 12) * 0.12;
   GS.bgSpeedMult += (bgTarget - GS.bgSpeedMult) * Math.min(1, realDt * 3);
   GS.bgClock += realDt * GS.bgSpeedMult;
-  updateWarp(realDt);
+  updateWarp(realDt); updateBgFx(realDt);
 
   const cap = GS.shakeSpecial ? SHAKE_MAX_SPECIAL : SHAKE_MAX;
   if(GS.shake>cap) GS.shake=cap; if(GS.shake<=0.05) GS.shakeSpecial=false; 
@@ -2434,11 +2488,12 @@ function update(realDt){
   if(GS.limitFlash>0) GS.limitFlash=Math.max(0,GS.limitFlash-dt);
 
   if(pendingOrient!==null&&canTranspose()) resize();
+  updateOverdriveClock(realDt);
   if(isZen()){ GS.energy=ENERGY_MAX; GS.deadlockActive=false;
   } else if(GS.state===STATES.IDLE&&!GS.tut.active){
     if(GS.pendingRelicOffer&&!GS.popupActive&&GS.popupQueue.length===0){ GS.pendingRelicOffer=false; offerRelics(); return; }
     {
-      const canSlide = (GS.freeMoves||0)>0 || Math.round(GS.energy) >= slideCost(1);
+      const canSlide = (GS.freeMoves||0)>0 || GS.hyper || Math.round(GS.energy) >= slideCost(1);
       if(!canSlide) handleDeadlock();
     }
   } else if(GS.state===STATES.LAST_CHANCE){
@@ -2475,7 +2530,7 @@ function update(realDt){
     else { const dir=Math.sign(GS.snapAnim.off)||1; GS.snapAnim.off-=dir*T*14*dt;
       if(GS.snapAnim.off*dir<=0){ const wasSlide=GS.snapAnim.slide; GS.snapAnim=null; startResolve(wasSlide); } }
   }
-  else if(GS.state===STATES.RESOLVE){ GS.stepDelay-=dt; if(GS.stepDelay<=0){ GS.stepDelay=.25; doStep(); } }
+  else if(GS.state===STATES.RESOLVE){ GS.stepDelay-=dt; if(GS.stepDelay<=0){ GS.stepDelay=GS.hyper?.1:.25; doStep(); } }
   else if(GS.state===STATES.MATCH_FLASH){ GS.matchFlashT-=dt; if(GS.matchFlashT<=0) processRemovals(); }
   else if(GS.state===STATES.COIN_FLIGHT){ if(COIN_POOL.count === 0) GS.state=STATES.FALL; }
   else if(GS.state===STATES.FALL){
@@ -2519,6 +2574,17 @@ function drawTileFx(cell,x,y,pulse){
   if(cell.land>0){ const k=cell.land; const w=Math.sin((1-k)*Math.PI*2.6)*k*0.17; drawTileXf(cell,x,y,pulse,1+w,1-w,GS.darkDimension<=0); return; }
   if(cell.fall>0){ const st=Math.min(0.12,cell.fall/T*0.035); drawTileXf(cell,x,y,pulse,1-st*0.6,1+st,false); return; }
   drawTileAt(cell,x,y,pulse);
+}
+function drawSaveCore(x,y,pulse,rowsLeft){
+  const cx=x+T/2, cy=y+T/2-4, s=T*.3; const beat=.5+.5*Math.sin(pulse*4);
+  ctx.save(); ctx.fillStyle='rgba(3,30,45,.55)'; rrPath(ctx,x+5,y+5,T-10,T-10,16); ctx.fill(); ctx.lineWidth=3; ctx.strokeStyle=`rgba(125,249,255,${.6+.4*beat})`; ctx.stroke(); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.35+.35*beat; const gs=T*1.6; ctx.drawImage(glowSprite('#7df9ff'),cx-gs/2,cy-gs/2,gs,gs); ctx.restore();
+  ctx.save(); ctx.globalAlpha=.92; gGlow(ctx,'#7df9ff',12); rrPath(ctx,cx-s,cy-s,s*2,s*2,6); let gr=ctx.createLinearGradient(cx,cy-s,cx,cy+s); gr.addColorStop(0,'#2bd6ff'); gr.addColorStop(1,'#0a5f9e'); ctx.fillStyle=gr; ctx.fill(); gNoGlow(ctx);
+  ctx.lineWidth=2.2; ctx.strokeStyle='#e6fdff'; ctx.stroke();
+  ctx.fillStyle='#e6fdff'; ctx.fillRect(cx-s*.55,cy-s,s*1.1,s*.62); ctx.fillStyle='#0a5f9e'; ctx.fillRect(cx+s*.18,cy-s*.9,s*.22,s*.42);
+  ctx.fillStyle='#ffffff'; rrPath(ctx,cx-s*.7,cy+s*.05,s*1.4,s*.8,3); ctx.fill();
+  ctx.fillStyle='#0a5f9e'; ctx.font='bold '+Math.round(s*.5)+'px '+UI_FONT; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('SAVE',cx,cy+s*.47); ctx.restore();
+  ctx.save(); ctx.font='bold 14px '+UI_FONT; ctx.textAlign='center'; ctx.fillStyle=rowsLeft<=1?'#ff6a4a':'#7df9ff'; ctx.fillText('▼ '+rowsLeft,cx,y+T-8); ctx.restore();
 }
 function drawFrozen(x,y){ ctx.save(); ctx.globalAlpha=.45; ctx.fillStyle='#bfefff'; if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x+8,y+8,T-16,T-16,12); ctx.fill(); } ctx.globalAlpha=.9; ctx.strokeStyle='#e6fbff'; ctx.lineWidth=2; if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x+8,y+8,T-16,T-16,12); ctx.stroke(); } ctx.restore(); }
 function drawTileAt(cell,x,y,pulse){
@@ -2573,18 +2639,6 @@ function drawTileAt(cell,x,y,pulse){
     ctx.strokeStyle='rgba(220,20,40,.8)'; ctx.lineWidth=1.2; for(let i=0;i<5;i++){ const a=i*1.3+0.4; ctx.beginPath(); ctx.moveTo(ex+Math.cos(a)*er,ey+Math.sin(a)*er); ctx.lineTo(ex+Math.cos(a+0.3)*er*.55,ey+Math.sin(a+0.3)*er*.55); ctx.stroke(); }
     const lx=Math.sin(pulse*1.7+x)*er*.3, ly=Math.cos(pulse*1.3+y)*er*.2; ctx.fillStyle='#b2ff00'; ctx.beginPath(); ctx.arc(ex+lx,ey+ly,er*.45,0,Math.PI*2); ctx.fill(); ctx.fillStyle='#000'; ctx.beginPath(); ctx.ellipse(ex+lx,ey+ly,er*.12,er*.3,0,0,Math.PI*2); ctx.fill();
     if(cell.frozen>0) drawFrozen(x,y);
-  }
-  if(cell.t===SAVE){
-    const cx=x+T/2, cy=y+T/2-4, s=T*.3; const beat=.5+.5*Math.sin(pulse*4);
-    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.35+.35*beat; const gs=T*1.5; ctx.drawImage(glowSprite('#7df9ff'),cx-gs/2,cy-gs/2,gs,gs); ctx.restore();
-    // diskette
-    ctx.save(); gGlow(ctx,'#7df9ff',12); rrPath(ctx,cx-s,cy-s,s*2,s*2,6); let gr=ctx.createLinearGradient(cx,cy-s,cx,cy+s); gr.addColorStop(0,'#2bd6ff'); gr.addColorStop(1,'#0a5f9e'); ctx.fillStyle=gr; ctx.fill(); gNoGlow(ctx);
-    ctx.lineWidth=2.2; ctx.strokeStyle='#e6fdff'; ctx.stroke();
-    ctx.fillStyle='#e6fdff'; ctx.fillRect(cx-s*.55,cy-s,s*1.1,s*.62); ctx.fillStyle='#0a5f9e'; ctx.fillRect(cx+s*.18,cy-s*.9,s*.22,s*.42);
-    ctx.fillStyle='#ffffff'; rrPath(ctx,cx-s*.7,cy+s*.05,s*1.4,s*.8,3); ctx.fill();
-    ctx.fillStyle='#0a5f9e'; ctx.font='bold '+Math.round(s*.5)+'px '+UI_FONT; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText('SAVE',cx,cy+s*.47); ctx.restore();
-    // resterende zetten
-    const life=cell.life||0; for(let i=0;i<8;i++){ ctx.fillStyle=i<life?(life<=2?'#ff6a4a':'#7df9ff'):'rgba(125,249,255,.15)'; ctx.beginPath(); ctx.arc(x+14+i*(T-28)/7,y+T-11,3,0,Math.PI*2); ctx.fill(); }
   }
   if(cell.t===LEECH){
     const cx=x+T/2, cy=y+T/2, s=T*.3, ph=pulse*4+x*0.03; const bloat=1+Math.min(0.3,(cell.stolen||0)*0.03);
@@ -2758,6 +2812,10 @@ function render(now){
     ctx.fillStyle=`rgba(46,128,29,${.16+.05*Math.sin(pulse*3)})`; ctx.beginPath();
     for(let i=0;i<4;i++){ ctx.moveTo(cX(m.c)+T*2+Math.sin(pulse*2+i*2)*T+T*0.9, cY(m.r)+T*2+Math.cos(pulse*1.5+i)*T); ctx.arc(cX(m.c)+T*2+Math.sin(pulse*2+i*2)*T, cY(m.r)+T*2+Math.cos(pulse*1.5+i)*T, T*0.9,0,Math.PI*2); } ctx.fill();
   }
+  if(GS.saveCore){ const sc=GS.saveCore; sc.drop=Math.max(0,(sc.drop||0)-0.06); const sx=cX(sc.c), sy=cY(sc.r)-sc.drop*T*0.9;
+    ctx.save(); ctx.setLineDash([6,8]); ctx.lineDashOffset=-pulse*30; ctx.strokeStyle='rgba(125,249,255,.45)'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(sx+T/2,sy+T); ctx.lineTo(sx+T/2,GY+GH); ctx.stroke(); ctx.setLineDash([]);
+    ctx.fillStyle='rgba(125,249,255,.10)'; ctx.fillRect(sx+4,sy+T,T-8,GY+GH-(sy+T)); ctx.restore();
+    drawSaveCore(sx,sy,pulse,ROWS-1-sc.r); }
   for(const f of (GS.fogs||[])){ const fx0=cX(f.c), fy0=cY(f.r);
     ctx.save(); for(let i=0;i<7;i++){ const a=i/7*Math.PI*2+pulse*0.4; const px=fx0+T+Math.cos(a)*T*0.55, py=fy0+T+Math.sin(a)*T*0.5;
       const gr=ctx.createRadialGradient(px,py,4,px,py,T*0.85); gr.addColorStop(0,'rgba(200,210,235,.95)'); gr.addColorStop(1,'rgba(150,165,200,0)'); ctx.fillStyle=gr; ctx.beginPath(); ctx.arc(px,py,T*0.85,0,Math.PI*2); ctx.fill(); }
@@ -2791,6 +2849,7 @@ function render(now){
       ctx.save(); ctx.translate(x+T/2,y+T/2); ctx.rotate(dir*k*Math.PI*0.9); ctx.scale(sc,sc); ctx.translate(-x-T/2,-y-T/2); drawTileAt(cell,x,y,pulse); ctx.restore(); }
   }
 
+  drawBgFx(pulse,true);
   if(GS.flashA>0){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=GS.flashA*0.25; ctx.fillStyle=GS.flashCol; ctx.fillRect(-20,-20,CW+40,CH+40); ctx.restore(); }
   ctx.save(); ctx.globalCompositeOperation='lighter';
   for(const f of FX_POOL.items){
@@ -2966,7 +3025,7 @@ function render(now){
     ctx.restore();
   }
 
-  const mChain = GS.comboChain; const HYPER_MIN_CHAIN = 10; const mFrac = GS.hyper ? clamp(GS.hyperMoves/OD_MOVES,0,1) : clamp((GS.od||0)/100, 0, 1);
+  const mChain = GS.comboChain; const HYPER_MIN_CHAIN = 10; const mFrac = GS.hyper ? clamp(GS.odTime/OD_TIME,0,1) : clamp((GS.od||0)/100, 0, 1);
   const mHyperZone = (GS.od||0)>=75 && !GS.hyper; const mJackpotZone = GS.hyper;
   const mBlink = (mHyperZone || mJackpotZone) ? (.35 + .65 * Math.abs(Math.sin(pulse * (mJackpotZone ? 14 : 9)))) : 1;
   ctx.fillStyle = 'rgba(6,18,26,.92)'; ctx.fillRect(MM.x, MM.y, MM.w, MM.h);
@@ -2975,9 +3034,9 @@ function render(now){
   meterTicks(MM, 0);
   ctx.globalAlpha = mBlink; ctx.strokeStyle = mJackpotZone ? '#ff2d78' : (mHyperZone ? '#ffd21f' : '#c26bff'); ctx.lineWidth = 2; ctx.strokeRect(MM.x, MM.y, MM.w, MM.h); ctx.globalAlpha = 1;
   ctx.font = 'bold 16px Orbitron,Arial'; ctx.fillStyle = mJackpotZone ? '#ff5599' : (mHyperZone ? '#ffd21f' : '#c26bff');
-  const mLabel = GS.hyper ? ('🚀 ×3 · '+GS.hyperMoves) : ('🚀 '+Math.floor(GS.od||0)+'%'+(mChain>=2?'  ·  ×'+cascadeMultiplier(mChain):''));
+  const mLabel = GS.hyper ? ('×3 · '+Math.max(0,GS.odTime).toFixed(1)+'s') : ('🚀 '+Math.floor(GS.od||0)+'%'+(mChain>=2?'  ·  ×'+cascadeMultiplier(mChain):''));
   if(MM.horiz){ ctx.textAlign='right'; ctx.font='bold 20px Orbitron,Arial'; ctx.fillText('OVERDRIVE '+mLabel, MM.x+MM.w, MM.y+MM.h+28); }
-  else { ctx.textAlign = 'center'; ctx.font='bold 13px Orbitron,Arial'; ctx.fillText(GS.hyper?('×3·'+GS.hyperMoves):('🚀'+Math.floor(GS.od||0)+'%'), MM.x + MM.w / 2, MM.y + MM.h + 26); }
+  else { ctx.textAlign = 'center'; ctx.font='bold 13px Orbitron,Arial'; ctx.fillText(GS.hyper?(Math.max(0,GS.odTime).toFixed(0)+'s'):('🚀'+Math.floor(GS.od||0)+'%'), MM.x + MM.w / 2, MM.y + MM.h + 26); }
 
   { const rm=rewardMult(); ctx.save(); ctx.font='bold 20px Orbitron,Arial'; ctx.fillStyle='#ffd21f'; ctx.shadowColor='#ffb300'; ctx.shadowBlur=10;
     if(L.mode==='stack'){ ctx.textAlign='left'; ctx.fillText('💰 REWARD ×'+rm, GX, L.levelY); } else { ctx.textAlign='right'; ctx.fillText('💰 REWARD ×'+rm, GX+GW, L.levelY-30); }
@@ -3003,8 +3062,14 @@ function render(now){
   }
 
   if(GS.hyper&&!GS.boss){
-    ctx.textAlign='center'; ctx.font='bold '+(L.mode==='stack'?30:40)+'px Orbitron,Arial'; ctx.fillStyle=`rgba(255,45,120,${.6+.4*Math.sin(pulse*12)})`; ctx.fillText('🚀 OVERDRIVE ×3 · '+GS.hyperMoves+' MOVES',CW/2,L.bannerY);
-    if(L.mode==='side'){ ctx.font='bold 16px Orbitron,Arial'; ctx.fillStyle='rgba(255,200,220,.9)'; ctx.fillText('Every match is one tier stronger · jackpot roll at the end',CW/2,L.bannerY+24); }
+    const tf=clamp(GS.odTime/OD_TIME,0,1); const urgent=GS.odTime<=3; const bw=GW, bh=L.mode==='stack'?18:22, bx=GX, by=L.bannerY+(L.mode==='stack'?-4:6);
+    ctx.fillStyle='rgba(40,0,20,.85)'; ctx.fillRect(bx,by,bw,bh);
+    const tg=ctx.createLinearGradient(bx,0,bx+bw,0); tg.addColorStop(0,'#ff2050'); tg.addColorStop(1,urgent?'#ff2050':'#ffd21f'); ctx.fillStyle=tg; ctx.fillRect(bx+2,by+2,(bw-4)*tf,bh-4);
+    ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.5+.5*Math.sin(pulse*(urgent?22:10)); ctx.fillStyle='#ffffff'; ctx.fillRect(bx+2+(bw-4)*tf-6,by,6,bh); ctx.restore();
+    ctx.strokeStyle='#ff2d78'; ctx.lineWidth=2; ctx.strokeRect(bx,by,bw,bh);
+    const sc=urgent?1+0.12*Math.abs(Math.sin(pulse*12)):1; ctx.save(); ctx.translate(CW/2,by-(L.mode==='stack'?14:22)); ctx.scale(sc,sc);
+    ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='bold '+(L.mode==='stack'?26:34)+'px Orbitron,Arial'; ctx.lineWidth=6; ctx.strokeStyle='rgba(0,0,0,.8)';
+    const tt='🚀 OVERDRIVE  '+Math.max(0,GS.odTime).toFixed(1)+'s  ·  ×3'; ctx.strokeText(tt,0,0); ctx.fillStyle=urgent?'#ff4a5a':'#ff2d78'; ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=18; ctx.fillText(tt,0,0); ctx.restore(); ctx.textBaseline='alphabetic';
   }
 
   if(GS.boss){ const B=GS.boss; B.hurt=Math.max(0,(B.hurt||0)-0.05); B.atk=Math.max(0,(B.atk||0)-0.02);
@@ -3113,9 +3178,9 @@ function buildElementGlossary(){
   const entries=[
     { spr:SPR.base[BOLT], name:'Bolt', col:ECOL[BOLT], desc:'Power. Every Bolt refills energy. 4: sparks · 5: chain lightning · 6+: STORM (energy full).' },
     { spr:SPR.base[FIRE], name:'Flame', col:ECOL[FIRE], desc:'Explode. 4: 3×3 blast · 5: 5×5 blast · 6+: INFERNO across row and column.' },
-    { spr:SPR.base[ICE], name:'Ice Cube', col:ECOL[ICE], desc:'Freeze. 4: hazards frozen 2 turns · 5: 4 turns + free move · 6+: ICE AGE.' },
+    { spr:SPR.base[ICE], name:'Ice Cube', col:ECOL[ICE], desc:'Freeze. 4: hazards frozen 2 turns · 5: 4 turns + free move · 6+: ICE AGE (6 turns, 8 Coin tiles, 2 free moves).' },
     { spr:SPR.base[WAVE], name:'Wave', col:ECOL[WAVE], desc:'Wash away. 4: half a row · 5: full row · 6+: TSUNAMI (row + column, all Husks).' },
-    { spr:SPR.base[COIN], name:'Coin', col:ECOL[COIN], desc:'Riches. 4: 3 gold tiles · 5: 6 gold tiles · 6+: GOLD RUSH (coins ×3 this move).' },
+    { spr:SPR.base[COIN], name:'Coin', col:ECOL[COIN], desc:'Riches. 4: coin shower + 3 new Coin tiles · 5: collects every Coin on the board · 6+: GOLD RUSH (coins ×3 this move).' },
     { spr:SPR.base[VX], name:'Vortex', col:ECOL[VX], desc:'Pull in. 4: the ring around it · 5: everything within 2 · 6+: SINGULARITY (all hazards).' },
     { spr:SPR.base[RAD], name:'Radioactive · L3', col:ECOL[RAD], desc:'Transform. 4: radiation (tiles pay ×2) · 5: mutation · 6+: NUKE.' },
   ];
