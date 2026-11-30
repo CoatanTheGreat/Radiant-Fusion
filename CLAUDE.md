@@ -52,7 +52,9 @@ magic numbers (repdigits / ascending / descending like 12,345, 22,222, 654,321) 
 secret number reveals a relic (popup tells which number it was). Overshoot → silently pick the next one.
 
 **Overdrive Rush**: charge 8 points with big matches **from your own move only** (4=1, 5=2, 6+=3; cascades don't count).
-Full → pulsing **IGNITE** button, the player chooses the moment. Rush: starts at 8 s, clock only runs on the player's turn,
+Full → pulsing **IGNITE** button, the player chooses the moment. Rush: starts at 8 s, clock runs full speed on the player's turn
+and at `OD_ANIM_RATE` (40%) during animations/cascades (paused only for popups) — owner wants it to feel like a rush;
+the Overdrive meter shows empty and does **not** charge during the rush,
 moves are free, board turns into 5 elements (`OD_ELEM_COUNT`), every matching move +1.5 s and multiplier ×2→×3→×4→×6→×8→×10,
 **the rush multiplier, time bonus and jackpot base only count the player's own match — cascades pay normally** (owner found it OP),
 a move without a match resets to ×2 and −2 s, max 12 s. Ends in a **jackpot roll** (odds improve with peak multiplier).
@@ -76,7 +78,7 @@ gets more spectacular instead (warp stars, shockwaves, aurora); effects may be e
 
 ## Open items (owner is play-testing)
 - Shop prices: "fine for now", owner will test longer.
-- Overdrive Rush tuning: start time (8 s), +1.5 s per match, 12 s max, multiplier ladder, how harsh a miss feels.
+- Overdrive Rush tuning: start time (8 s), +1.5 s per match, 12 s max, animation clock rate (40%), multiplier ladder, how harsh a miss feels.
 - Level goal curve (`levelGoal`) and hazard frequency are first estimates.
 - Hidden relic margin (`LUCKY_MARGIN` 1.5%) is a first estimate — tune by how often relics show up.
 - Rush with 5 elements: check if it still feels like "continuous matches".
