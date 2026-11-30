@@ -2103,7 +2103,7 @@ function nextLucky(){ return LUCKY_NUMBERS[GS.luckyIdx||0]; }
 function checkLucky(){
   while(nextLucky() && GS.score>=nextLucky()){ const num=nextLucky(); GS.luckyIdx=(GS.luckyIdx||0)+1;
     const left=RELICS.some(r=>!hasRelic(r.id));
-    if(left){ GS.pendingRelicOffer=true; showPopup('🍀 LUCKY NUMBER '+num.toLocaleString('en-US')+'!', 'Your score hit a magic number — a hidden Relic reveals itself!', '#5dff3a'); }
+    if(left){ GS.pendingRelicOffer=(+GS.pendingRelicOffer||0)+1; showPopup('🍀 LUCKY NUMBER '+num.toLocaleString('en-US')+'!', 'Your score hit a magic number — a hidden Relic reveals itself!', '#5dff3a'); }
     else { flyCoins(CW/2,GY+GH/2,num/10,'#5dff3a'); showPopup('🍀 LUCKY NUMBER '+num.toLocaleString('en-US')+'!', 'All Relics found — the reactor pays a lucky bonus instead.', '#5dff3a'); }
     addText(CW/2,GY+GH*0.4,'🍀 '+num.toLocaleString('en-US'),'#5dff3a',60); flashScreen('#5dff3a',0.5); bgShock('#5dff3a'); sfx.jackpot(); }
 }
@@ -2632,7 +2632,7 @@ function update(realDt){
   if(isZen()){ GS.energy=ENERGY_MAX; GS.deadlockActive=false;
   } else if(GS.state===STATES.IDLE&&!GS.tut.active){
     if(!GS.pendingRelicOffer&&GS.levelDone&&!GS.hyper&&GS.vaultCoins<=0&&!GS.popupActive){ showLevelComplete(); return; }
-    if(GS.pendingRelicOffer&&!GS.popupActive&&GS.popupQueue.length===0&&!GS.hyper){ GS.pendingRelicOffer=false; offerRelics(); return; }
+    if(GS.pendingRelicOffer&&!GS.popupActive&&GS.popupQueue.length===0&&!GS.hyper){ GS.pendingRelicOffer=Math.max(0,(+GS.pendingRelicOffer||0)-1); offerRelics(); return; }
     {
       const canSlide = GS.levelDone || (GS.freeMoves||0)>0 || GS.hyper || Math.round(GS.energy) >= slideCost(1);
       if(!canSlide) handleDeadlock();
