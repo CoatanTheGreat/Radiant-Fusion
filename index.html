@@ -97,6 +97,10 @@
   .ni-t { font-family:'Orbitron',sans-serif; color:#7df9ff; letter-spacing:.14em; margin-bottom:10px; font-size:16px; }
   .ni-row { display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px solid rgba(255,255,255,.06); font-size:14px; color:#9ab; } .ni-row b { color:#eaf6ff; text-align:right; }
   .ni-new { margin-top:10px; font-size:13.5px; color:#ffd21f; line-height:1.45; }
+  #igniteBtn { position:absolute; z-index:9; transform:translate(-50%,-50%); font-family:'Orbitron',sans-serif; font-weight:900; font-size:clamp(15px,2.6vmin,22px); letter-spacing:.12em;
+    padding:12px 26px; border-radius:16px; border:2px solid #ffd21f; color:#fff; background:linear-gradient(180deg,#ff2d78,#a0105a); cursor:pointer;
+    box-shadow:0 0 18px #ff2d78,0 0 40px rgba(255,45,120,.6); animation:ignPulse .9s ease-in-out infinite; }
+  @keyframes ignPulse { 0%,100%{ box-shadow:0 0 14px #ff2d78,0 0 30px rgba(255,45,120,.5); transform:translate(-50%,-50%) scale(1);} 50%{ box-shadow:0 0 26px #ffd21f,0 0 60px rgba(255,45,120,.9); transform:translate(-50%,-50%) scale(1.07);} }
   .credit { position:absolute; bottom:16px; right:20px; font-size:11px; letter-spacing:.15em;
     color:rgba(255,255,255,.32); text-transform:uppercase; pointer-events:none; }
   @media (max-width:820px){ #recipeList, #elementGlossary {grid-template-columns:1fr;} }
@@ -125,7 +129,7 @@
       <div id="recipeList"></div>
       <div class="helpSectionTitle">⚛ Deep Mechanics</div>
       <div id="mechanicsGlossary" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:920px;margin:0 auto;">
-        <div class="eg wide"><div class="nm" style="color:#ff2d78;">🚀 Overdrive &amp; Jackpot Roll</div><div class="ds">Charge it with big matches from your own move: 4-match = 1 point, 5-match = 2, 6+ or L/T = 3, fusions count both. Cascades don’t count. At 8 points: a 12-second rush — free moves, all coins ×3 and every match one tier stronger. At the end a Jackpot Roll multiplies everything you earned (×2 up to ×25).</div></div>
+        <div class="eg wide"><div class="nm" style="color:#ff2d78;">🚀 Overdrive Rush &amp; Jackpot Roll</div><div class="ds">Charge it with big matches from your own move: 4-match = 1 point, 5-match = 2, 6+ or L/T = 3 (fusions count both, cascades don’t). At 8 points an IGNITE button appears — you choose the moment. During the rush the clock only runs on your turn, moves are free and only 4 elements fall. Every matching move adds 1.5 s and climbs the multiplier ×2 → ×3 → ×4 → ×6 → ×8 → ×10; a move without a match resets it to ×2 and costs 2 s. At the end a jackpot roll multiplies everything you earned — the higher your peak, the better the odds.</div></div>
         <div class="eg wide"><div class="nm" style="color:#7df9ff;">💾 Save Core</div><div class="ds">From level 2, now and then. It floats in a fixed column and drops one row every move — tiles slide behind it. Hit it with an effect before it falls off the bottom. Saved runs can be continued as often as you like.</div></div>
         <div class="eg wide"><div class="nm" style="color:#c26bff;">⚛ Relics &amp; 🍀 Lucky Numbers</div><div class="ds">Relics are rare: buy a Relic Crate in the shop, or land EXACTLY on the lucky number shown in the HUD (like 12,345 · 22,222 · 123,456 · 666,666) at the end of a move. Overshoot it and a new lucky number appears further on. Tip: the drag preview shows the exact coins of a plain match (cascades can add more).</div></div>
         <div class="eg"><div class="nm" style="color:#ff3a2a;">☢ Reactor Core · L4</div><div class="ds">Counts down every move. Defuse it with a match next to it — bonus × moves left. At 0: meltdown.</div></div>
@@ -185,6 +189,7 @@
       <button class="btn" id="lsGo">▶ NEXT LEVEL</button>
     </div>
   </div>
+  <button id="igniteBtn" style="display:none;">🚀 IGNITE</button>
   <div id="toast"></div>
   <div id="crtOverlay"></div>
 </div>
@@ -511,7 +516,7 @@ function glowSprite(col){
 // Korte 'hitstop' (spel bevriest een paar frames) en een kleurflits over het scherm bij grote momenten.
 const WARP=[]; for(let i=0;i<190;i++) WARP.push({a:Math.random()*Math.PI*2, d:Math.random()*1.1, pd:0, z:0.35+Math.random()*0.65});
 function updateWarp(dt){
-  const target=clamp((GS.comboChain-1)/8,0,1)+(GS.hyper?0.45:0)+(GS.state===STATES.JACKPOT?1:0);
+  const target=clamp((GS.comboChain-1)/8,0,1)+(GS.hyper?0.25+(GS.odMult||2)/12:0)+(GS.state===STATES.JACKPOT?1:0);
   GS.warp=(GS.warp||0)+(target-(GS.warp||0))*Math.min(1,dt*(target>(GS.warp||0)?5:0.9));
   const inward=GS.warpInward||0; GS.warpInward=Math.max(0,inward-dt*0.8);
   const sp=(0.035+GS.warp*1.9)*(inward>0.2?-1.6*inward:1);
@@ -943,7 +948,7 @@ function getActiveElementCount(){
 
 const RNG_DROP_CHANCE=CONFIG.DROPS.LUCKY_CHANCE;
 function newTile(){
-  const pool = featureOn('rad') ? [...ELEMENTS_BASE, RAD] : ELEMENTS_BASE;
+  const pool = (GS.hyper&&GS.odElems) ? GS.odElems : (featureOn('rad') ? [...ELEMENTS_BASE, RAD] : ELEMENTS_BASE);
   let total = 0; for(const i of pool) total += BASE_WEIGHTS[i];
   let r = Math.random() * total; let t = pool[0];
   for(const i of pool) { if(r < BASE_WEIGHTS[i]) { t = i; break; } r -= BASE_WEIGHTS[i]; }
@@ -1501,6 +1506,7 @@ function doStep(){
   const {groups,gid,mega5}=findGroups();
   if(groups.length){
     GS.comboChain++;
+    if(GS.hyper&&GS.comboChain===1&&GS.currentTurnIsSlide) odMatchMove(); else if(GS.hyper&&GS.comboChain>1) GS.odTime=Math.min(OD_MAXTIME,GS.odTime+0.3);
     if(GS.comboChain>1){
       bgShock(['#7df9ff','#5dff3a','#ffd21f','#ff7a1f','#ff2d78','#c26bff'][Math.min(5,GS.comboChain-2)]); addOD(3);
       GS.multToastVal=cascadeMultiplier(GS.comboChain); GS.multToastT=0; GS.vaultPulse=Math.min(1.5, GS.vaultPulse+0.3); sfx.mult(GS.comboChain-1);
@@ -1741,7 +1747,7 @@ function fxNuke(x,y){ fxRing(x,y,'#ffffff',T*4); fxRing(x,y,'#7dff2a',T*3); fxIm
   flashScreen('#c8ff8a',0.7); boom(2.6); GS.shake=26; GS.shakeSpecial=true; }
 
 function applyEffect(e,rm){
-  let tier=e.tier; if(GS.hyper) tier=Math.min(3,tier+1); if(tier>0&&(GS.surge||0)>0&&!GS.hyper){ GS.surge--; tier=Math.min(3,tier+1); addText(cX(e.c)+T/2,cY(e.r)+T/2+30,'💥 SURGE','#ff9a3a',24); } if(tier<=0) return; GS.effectThisStep=true;
+  let tier=e.tier; if(tier>0&&(GS.surge||0)>0&&!GS.hyper){ GS.surge--; tier=Math.min(3,tier+1); addText(cX(e.c)+T/2,cY(e.r)+T/2+30,'💥 SURGE','#ff9a3a',24); } if(tier<=0) return; GS.effectThisStep=true;
   if(hasRelic('stellar')&&tier===1&&e.t!==BOLT) tier=1;
   const px=cX(e.c)+T/2, py=cY(e.r)+T/2; const col=ECOL[e.t];
   const label=(nm)=>{ if(tier>=(GS.levelBestTier||0)){ GS.levelBestTier=tier; GS.levelBestEffect=nm; } addText(px,py-30,nm,col,tier===3?52:(tier===2?38:26)); fxRing(px,py,col,T*(1+tier*0.8)); bgShock(col); if(tier>=2) bgEvent(e.t,tier===3?1:0.55,px,py); };
@@ -1854,7 +1860,7 @@ function applyFusion(A,B,rm){
   return true;
 }
 function applyElementEffects(groups,rm){
-  const effs=[]; for(const g of groups){ if(!ELEMENT_SET.has(g.t)) continue; const e=groupInfo(g); if(e.tier>=1||GS.hyper) effs.push(e); }
+  const effs=[]; for(const g of groups){ if(!ELEMENT_SET.has(g.t)) continue; const e=groupInfo(g); if(e.tier>=1) effs.push(e); }
   if(!effs.length) return;
   const big=effs.filter(e=>e.tier>=1);
   if(featureOn('fusion')&&!GS.fusedThisTurn){
@@ -1883,20 +1889,44 @@ function chargeOD(pts,col,label){ if(GS.hyper||GS.tut.active||pts<=0) return; if
   if(GS.odCharge>=OD_POINTS) GS.odReady=true; }
 function chargeElement(t,h){ }
 function addOD(n){ return; if(GS.hyper||GS.tut.active) return; GS.od=Math.min(100,(GS.od||0)+n*(hasRelic('stellar')?1.5:1)); if(GS.od>=100) GS.odReady=true; }
+/* ---------------------------------------------------------------------
+ * OVERDRIVE RUSH — jij kiest het moment (IGNITE). De klok tikt alleen als jij aan zet bent.
+ * Elke zet met een match: +1,5 s en de multiplier klimt (×2 → ×10). Een zet zonder match: terug naar ×2 en −2 s.
+ * Tijdens de rush vallen er maar 4 elementen: makkelijk grote combo's, maar je moet snel zijn.
+ * ------------------------------------------------------------------- */
+const OD_LADDER=[2,3,4,6,8,10], OD_START=8, OD_MAXTIME=12;
+function canIgnite(){ return !GS.hyper && (GS.odCharge||0)>=OD_POINTS && GS.state===STATES.IDLE && !GS.tut.active && !GS.popupActive; }
 function startOverdrive(){
-  GS.hyper=true; GS.odTime=OD_TIME; GS.odTick=OD_TIME; GS.hyperMoves=99; GS.odEarn=0; GS.od=0; GS.odReady=false; GS.odSlots={}; GS.odCharge=0;
-  addText(CW/2,GY+GH*0.42,'🚀 OVERDRIVE!','#ff2d78',64); addText(CW/2,GY+GH*0.42+70,'FREE MOVES · ×3 COINS · GO GO GO!','#ffd21f',30); hintOnce('od','🚀 OVERDRIVE: '+OD_TIME+' seconds of free moves, ×3 coins and stronger effects. Swipe as fast as you can — a jackpot roll waits at the end!');
-  boom(1.8); GS.shake=14; GS.shakeSpecial=true; flashScreen('#ff2d78',0.5); bgShock('#ff2d78'); sfx.ready();
+  GS.hyper=true; GS.odTime=OD_START; GS.odTick=Math.ceil(OD_START); GS.hyperMoves=99; GS.odEarn=0; GS.od=0; GS.odReady=false; GS.odSlots={}; GS.odCharge=0;
+  GS.odStep=0; GS.odMult=OD_LADDER[0]; GS.odPeak=GS.odMult;
+  const pool=ELEMENTS_BASE.slice(); GS.odElems=[]; while(GS.odElems.length<4) GS.odElems.push(pool.splice(rnd(pool.length),1)[0]);
+  // bord transformeert naar 4 elementen (zonder kant-en-klare matches)
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(!cl||!ELEMENT_SET.has(cl.t)) continue;
+    const bad=new Set(); if(c>=2&&GS.board[r][c-1]&&GS.board[r][c-2]&&GS.board[r][c-1].t===GS.board[r][c-2].t) bad.add(GS.board[r][c-1].t);
+    if(r>=2&&GS.board[r-1][c]&&GS.board[r-2][c]&&GS.board[r-1][c].t===GS.board[r-2][c].t) bad.add(GS.board[r-1][c].t);
+    const opts=GS.odElems.filter(t=>!bad.has(t)); cl.t=opts.length?opts[rnd(opts.length)]:GS.odElems[0]; cl.land=1; }
+  addText(CW/2,GY+GH*0.42,'🚀 OVERDRIVE RUSH!','#ff2d78',60); addText(CW/2,GY+GH*0.42+66,'KEEP MATCHING · CLIMB THE MULTIPLIER','#ffd21f',28);
+  hintOnce('od2','🚀 OVERDRIVE RUSH: the clock only runs while it’s your turn. Every matching move adds time and climbs the multiplier up to ×10 — a move without a match resets it. Only 4 elements fall: go fast!');
+  boom(2); GS.shake=16; GS.shakeSpecial=true; flashScreen('#ff2d78',0.6); bgShock('#ff2d78'); bgShock('#ffd21f'); sfx.ready();
 }
-function endOverdrive(){ GS.hyper=false; GS.odTime=0; addText(CW/2,GY+GH*0.4,'⏱ TIME!','#ff2d78',60); boom(1.6); startJackpotRoll(); }
+function odMatchMove(){ // aangeroepen bij de eerste match van een zet tijdens de rush
+  GS.odStep=Math.min(OD_LADDER.length-1,(GS.odStep||0)+1); const prev=GS.odMult; GS.odMult=OD_LADDER[GS.odStep]; GS.odPeak=Math.max(GS.odPeak||2,GS.odMult);
+  GS.odTime=Math.min(OD_MAXTIME,GS.odTime+1.5);
+  if(GS.odMult>prev){ addText(CW/2,L.bannerY+60,'×'+GS.odMult+'!  +1.5s',GS.odMult>=8?'#ffd21f':'#ff5599',38+GS.odMult*2); tone(400+GS.odMult*90,900+GS.odMult*140,.2,'square',.1); bgShock(GS.odMult>=8?'#ffd21f':'#ff2d78'); }
+  else addText(CW/2,L.bannerY+60,'+1.5s','#ff99c8',28);
+}
+function odMissMove(){ GS.odStep=0; GS.odMult=OD_LADDER[0]; GS.odTime-=2; addText(CW/2,L.bannerY+60,'MISS · ×2 · −2s','#8899aa',32); tone(300,120,.25,'sawtooth',.1); }
+function endOverdrive(){ GS.hyper=false; GS.odTime=0; GS.odElems=null; addText(CW/2,GY+GH*0.4,'⏱ TIME!','#ff2d78',60); boom(1.6); startJackpotRoll(); }
 function updateOverdriveClock(realDt){
-  if(!GS.hyper) return; const rate = awaitingPlayerInput() ? 1 : 0.5; GS.odTime-=realDt*rate;
+  if(!GS.hyper) return; const rate = awaitingPlayerInput() ? 1 : 0; GS.odTime-=realDt*rate;
   const secs=Math.ceil(GS.odTime); if(secs<GS.odTick){ GS.odTick=secs; if(secs>0){ tone(secs<=3?1400:900,0,.07,'square',secs<=3?.14:.08); if(secs<=3){ GS.shake=Math.max(GS.shake,5); bgShock('#ff2d78'); } } }
+  if(secs>GS.odTick) GS.odTick=secs;
   if(GS.odTime<=0 && GS.state===STATES.IDLE){ endOverdrive(); }
 }
-const ROLL_TABLE=[[2,40],[3,30],[5,18],[10,9],[25,3]];
+const ROLL_TABLE=[[2,44],[3,30],[5,16],[10,8],[25,2]];
 function startJackpotRoll(){
-  let tot=0; for(const [,w] of ROLL_TABLE) tot+=w; let r=Math.random()*tot, mult=2; for(const [m,w] of ROLL_TABLE){ if(r<w){ mult=m; break; } r-=w; }
+  const boost=1+((GS.odPeak||2)-2)/2; const table=ROLL_TABLE.map(([m,w])=>[m, m>=5? w*boost : w]);
+  let tot=0; for(const [,w] of table) tot+=w; let r=Math.random()*tot, mult=2; for(const [m,w] of table){ if(r<w){ mult=m; break; } r-=w; }
   GS.roll={t:0, mult, earn:Math.max(500,Math.round(GS.odEarn||0)), done:false}; GS.state=STATES.ROLL; sfx.charge();
 }
 function updateRoll(dt){
@@ -2124,7 +2154,7 @@ function checkLuckyLanding(){
   }
 }
 function earnCoins(n){ GS.score+=n; GS.wallet=(GS.wallet||0)+n; GS.levelEarned=(GS.levelEarned||0)+n; if(!GS.levelDone&&GS.levelEarned>=levelGoal(GS.level)) { GS.levelDone=true; } }
-function checkLevelUp(){ if(GS.levelDone&&GS.hyper) GS.odTime=Math.min(GS.odTime,0); }
+function checkLevelUp(){ }
 function _oldCheckLevelUp(){
   const lvl=currentLevel();
   if(lvl<=GS.lastAnnouncedLevel) return;
@@ -2169,16 +2199,16 @@ function endResolve(){
     GS.energyFlash=.5; GS.shake=Math.max(GS.shake,10); boom(1.1); sfx.ready();
     showPopup('🛡️ ADRENALINE SHIELD', 'The reactor overloaded — an emergency capacitor kicked in and restored '+restore+' ⚡ energy!', '#7df9ff');
   }
-  const pendingHyper = GS.hyperPending;
+  const pendingHyper = GS.hyperPending; const _hadMatch=GS.turnBestCombo>0;
   GS.turnRemovedTotal=0; GS.turnBestCombo=0; GS.comboChain=0; GS.coreSpawned=false; GS.chainElems.clear(); GS.chainElemLastPos={}; GS.hyperPending=false;
   GS.echoActive=false;
   // Belangrijk: pas NU de tegels van de speler al gematcht zijn, spreidt de Parasite/smelt-status uit.
   // Zo kan een tegel niet meer "onder je vingers vandaan" geïnfecteerd raken vlak vóórdat je eigen match wordt herkend.
+  if(GS.currentTurnIsSlide&&GS.hyper&&!_hadMatch){ odMissMove(); }
   if(GS.currentTurnIsSlide) applyTurnStatuses();
   if(GS.hazardGravity||boardHasNulls()){ GS.hazardGravity=false; if(boardHasNulls()){ gravity(); GS.state=STATES.FALL; GS.currentTurnIsSlide=false; return; } }
   checkLevelUp();
   if(GS.hyper&&GS.odTime<=0){ endOverdrive(); GS.turnCoinMult=1; return; }
-  if(GS.odReady&&!GS.hyper) startOverdrive();
   GS.turnCoinMult=1;
   GS.idleT=0; GS.idleWarned=false;
   if(maybeTriggerEcho()) return;
@@ -2248,12 +2278,12 @@ function updateMovePreview(){
   for(const g of gs){ const e=groupInfo(g); const n_=g.cells.length; const bonus=n_>=6?5:(n_===5?3:(n_===4?1.8:1));
     for(const [c,r] of g.cells){ const cl=GS.board[r][c]; est+=(ELEM_VAL[cl.t]||10)*bonus; raw+=(ELEM_VAL[cl.t]||0)*(cl.gold?goldMult():1)*(cl.irr>0?2:1)*bonus; cells.push([c,r,ECOL[g.t]||'#fff']);
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nc=c+dx,nr=r+dy; if(inGrid(nc,nr)&&isHazard(GS.board[nr][nc])) exactOK=false; } }
-    let tier=e.tier; if(GS.hyper) tier=Math.min(3,tier+1); if((GS.surge||0)>0&&tier>0) tier=Math.min(3,tier+1); e.tier=tier;
+    let tier=e.tier; if((GS.surge||0)>0&&tier>0) tier=Math.min(3,tier+1); e.tier=tier;
     if(ELEMENT_SET.has(g.t)&&tier>=1){ effs.push(e); if(!best||tier>best.tier) best=e; exactOK=false; } }
   if(GS.saveCore) for(const [c,r] of cells){ if(c===GS.saveCore.c&&r===GS.saveCore.r) exactOK=false; }
   GS.board=orig;
   if(!gs.length) return;
-  est*=rewardMult()*dangerMult()*(GS.hyper?3:1); let label=null, col='#ffffff';
+  est*=rewardMult()*dangerMult()*(GS.hyper?(GS.odMult||2):1); let label=null, col='#ffffff';
   const big=effs; if(featureOn('fusion')&&big.length>=2){ const A=big[0], B=big.find(x=>x!==A&&x.t!==A.t)||big[1]; const def=fusionDef(A.t,B.t); if(def){ label='✦ FUSION: '+def.n.toUpperCase(); col=def.col; est*=2.5; } }
   if(!label&&best){ label=EFFECT_NAMES[best.t][best.tier]; col=ECOL[best.t]; est*=1+best.tier*0.8; }
   if(!label){ label=gs.length>1?(gs.length+' MATCHES'):'MATCH'; col='#cfe6ff'; }
@@ -2500,7 +2530,7 @@ function vaultOverflowTick(dt){
 }
 function flyCoins(x,y,total,col){
   total=total*rewardMult()*dangerMult()*(GS.turnCoinMult||1)*(GS.coinMagnet||1);
-  if(GS.hyper){ total*=3; GS.odEarn=(GS.odEarn||0)+total; }
+  if(GS.hyper){ total*=(GS.odMult||2); GS.odEarn=(GS.odEarn||0)+total; }
   total=Math.round(total);
   const n=clamp(Math.round(3+Math.log2(total+1)*2),3,20);
   const per=Math.floor(total/n); const remainder=total-per*n;
@@ -3188,14 +3218,14 @@ function render(now){
   { const mChain=GS.comboChain; const ch=GS.hyper?OD_POINTS:litCount(); const pul=GS.odPulse||0; GS.odPulse=Math.max(0,pul-0.03);
     ctx.fillStyle='rgba(6,18,26,.92)'; ctx.fillRect(MM.x,MM.y,MM.w,MM.h);
     const g=meterGrad(MM); g.addColorStop(0,'#7a3fae'); g.addColorStop(.7,'#ff2d78'); g.addColorStop(1,'#ffd21f');
-    const frac=GS.hyper?clamp(GS.odTime/OD_TIME,0,1):ch/OD_POINTS; ctx.globalAlpha=GS.hyper?1:(ch>=OD_POINTS-1?0.75+0.25*Math.sin(pulse*10):1); meterFill(MM,frac,g); ctx.globalAlpha=1;
+    const frac=GS.hyper?clamp(GS.odTime/OD_MAXTIME,0,1):ch/OD_POINTS; ctx.globalAlpha=GS.hyper?1:(ch>=OD_POINTS-1?0.75+0.25*Math.sin(pulse*10):1); meterFill(MM,frac,g); ctx.globalAlpha=1;
     if(pul>0){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=pul*0.6; ctx.fillStyle='#ff9ad0'; ctx.fillRect(MM.x,MM.y,MM.w,MM.h); ctx.restore(); }
     meterTicks(MM, OD_POINTS);
     ctx.strokeStyle=GS.hyper?'#ff2d78':(ch>=OD_POINTS-2?'#ffd21f':'#c26bff'); ctx.lineWidth=2; ctx.strokeRect(MM.x,MM.y,MM.w,MM.h);
-    const lbl=GS.hyper?('×3 · '+Math.max(0,GS.odTime).toFixed(1)+'s'):(ch+'/'+OD_POINTS+(mChain>=2?'  ·  ×'+cascadeMultiplier(mChain):''));
+    const lbl=GS.hyper?('RUSH ×'+(GS.odMult||2)+' · '+Math.max(0,GS.odTime).toFixed(1)+'s'):(ch+'/'+OD_POINTS+(mChain>=2?'  ·  ×'+cascadeMultiplier(mChain):''));
     ctx.fillStyle=GS.hyper?'#ff5599':'#c26bff';
     if(MM.horiz){ ctx.textAlign='right'; ctx.font='bold 20px Orbitron,Arial'; ctx.fillText('🚀 OVERDRIVE '+lbl, MM.x+MM.w, MM.y+MM.h+34); }
-    else { ctx.textAlign='center'; ctx.font='bold 13px Orbitron,Arial'; ctx.fillText(GS.hyper?(Math.max(0,GS.odTime).toFixed(0)+'s'):(ch+'/'+OD_POINTS), MM.x+MM.w/2, MM.y+MM.h+26); } }
+    else { ctx.textAlign='center'; ctx.font='bold 13px Orbitron,Arial'; ctx.fillText(GS.hyper?('×'+(GS.odMult||2)):(ch>=OD_POINTS?'READY':ch+'/'+OD_POINTS), MM.x+MM.w/2, MM.y+MM.h+26); } }
 
   { const ln=nextLucky(); if(ln&&!(L.mode==='stack'&&(GS.hyper||GS.boss))){ ctx.save(); ctx.font='bold 15px Orbitron,Arial'; ctx.fillStyle='rgba(120,255,90,.9)'; ctx.textAlign='left';
       const near=GS.score/ln; if(ln-GS.score<=Math.max(1500,levelGoal(currentLevel())*0.15)){ ctx.shadowColor='#5dff3a'; ctx.shadowBlur=10+8*Math.sin(pulse*8); }
@@ -3216,14 +3246,14 @@ function render(now){
     ctx.fillStyle = 'rgba(60,90,140,.4)'; ctx.fillRect(bx, by, bw, bh); ctx.fillStyle = frac>=1?'#5dff3a':borderCol; ctx.fillRect(bx, by, bw * frac, bh); }
 
   if(GS.hyper&&!GS.boss){
-    const tf=clamp(GS.odTime/OD_TIME,0,1); const urgent=GS.odTime<=3; const bw=GW, bh=L.mode==='stack'?18:22, bx=GX, by=L.bannerY+(L.mode==='stack'?-4:6);
+    const tf=clamp(GS.odTime/OD_MAXTIME,0,1); const urgent=GS.odTime<=3; const bw=GW, bh=L.mode==='stack'?18:22, bx=GX, by=L.bannerY+(L.mode==='stack'?-4:6);
     ctx.fillStyle='rgba(40,0,20,.85)'; ctx.fillRect(bx,by,bw,bh);
     const tg=ctx.createLinearGradient(bx,0,bx+bw,0); tg.addColorStop(0,'#ff2050'); tg.addColorStop(1,urgent?'#ff2050':'#ffd21f'); ctx.fillStyle=tg; ctx.fillRect(bx+2,by+2,(bw-4)*tf,bh-4);
     ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=.5+.5*Math.sin(pulse*(urgent?22:10)); ctx.fillStyle='#ffffff'; ctx.fillRect(bx+2+(bw-4)*tf-6,by,6,bh); ctx.restore();
     ctx.strokeStyle='#ff2d78'; ctx.lineWidth=2; ctx.strokeRect(bx,by,bw,bh);
     const sc=urgent?1+0.12*Math.abs(Math.sin(pulse*12)):1; ctx.save(); ctx.translate(CW/2,by-(L.mode==='stack'?14:22)); ctx.scale(sc,sc);
     ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.font='bold '+(L.mode==='stack'?26:34)+'px Orbitron,Arial'; ctx.lineWidth=6; ctx.strokeStyle='rgba(0,0,0,.8)';
-    const tt='🚀 OVERDRIVE  '+Math.max(0,GS.odTime).toFixed(1)+'s  ·  ×3'; ctx.strokeText(tt,0,0); ctx.fillStyle=urgent?'#ff4a5a':'#ff2d78'; ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=18; ctx.fillText(tt,0,0); ctx.restore(); ctx.textBaseline='alphabetic';
+    const tt='🚀 RUSH ×'+(GS.odMult||2)+'  ·  '+Math.max(0,GS.odTime).toFixed(1)+'s'; ctx.strokeText(tt,0,0); ctx.fillStyle=urgent?'#ff4a5a':'#ff2d78'; ctx.shadowColor=ctx.fillStyle; ctx.shadowBlur=18; ctx.fillText(tt,0,0); ctx.restore(); ctx.textBaseline='alphabetic';
   }
 
   if(GS.boss){ const B=GS.boss; B.hurt=Math.max(0,(B.hurt||0)-0.05); B.atk=Math.max(0,(B.atk||0)-0.02);
@@ -3313,7 +3343,10 @@ function render(now){
 }
 
 if(location.hash==='#debug'){ window.__rfLayout=()=>({CW,CH,GX,GY,COLS,ROWS}); window.__rf={GS, earnCoins, showLevelComplete, startNextLevel, levelGoal, startOverdrive, spawnSaveCore, spawnBoss, spawnFog, spawnLava, loadSave, updateHazards, doStep, checkLevelUp, showGameOver, flyCoins, makeHazard, trySpawnHazard, applyTurnStatuses, startResolve, get COLS(){return COLS;}, get ROWS(){return ROWS;}, FUSIONS}; }
-function loop(now){
+function updateIgniteBtn(){ const b=document.getElementById('igniteBtn'); if(!b) return; const show=canIgnite();
+  if(show){ const MM=L.mult; let x,y; if(MM.horiz){ x=GX+GW/2; y=MM.y+MM.h/2; } else { x=GX+GW/2; y=GY+GH+44; } b.style.left=Math.round(x*viewW/CW)+'px'; b.style.top=Math.round(y*viewH/CH)+'px'; }
+  if((b.style.display!=='none')!==show) b.style.display=show?'block':'none'; }
+function loop(now){ updateIgniteBtn();
   const dt=Math.min((now-last)/1000,.05); last=now;
   if(GS.hitstop>0){ GS.hitstop-=dt; }
   else if(GS.state!==STATES.TITLE&&GS.state!==STATES.OVER) update(dt);
@@ -3425,6 +3458,7 @@ refreshSaveButtons();
 function playAgain(){ const overEl=document.getElementById('over'); if(overEl) overEl.classList.add('hidden'); reset(); }
 if(retryBtn) onTap(retryBtn, playAgain);
 { const lg=document.getElementById('lsGo'); if(lg) onTap(lg, startNextLevel); }
+{ const ib=document.getElementById('igniteBtn'); if(ib) onTap(ib, ()=>{ if(canIgnite()) startOverdrive(); }); }
 const menuBtn=document.getElementById('menuBtn'); if(menuBtn) onTap(menuBtn, backToTitle);
 })();
 </script>
