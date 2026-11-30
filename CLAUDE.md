@@ -41,13 +41,15 @@ Fresh board and full energy every level. Reward multiplier +0.3× per level.
 **Shop**: real dilemma — prices are a fraction of the level goal; items tagged PERMANENT (price escalates per purchase:
 Battery, Coin Magnet, Relic Crate) or NEXT LEVEL ONLY (Power Surge, Ignition Spark, Hazard Shield, Spare Reshuffle, Instant Save).
 
-**Relics**: no free relics per level. Only via the shop's Relic Crate or **lucky numbers**:
-the score must land **EXACTLY** on the shown magic number at the end of a move (repdigits / ascending / descending
-patterns like 12,345, 22,222, 654,321). Overshoot → a new lucky number further on is picked (never lost forever).
+**Relics**: no free relics per level. Only via the shop's Relic Crate or **hidden secret numbers**:
+magic numbers (repdigits / ascending / descending like 12,345, 22,222, 654,321) lie on the score path but are
+**never shown** in the HUD. A move that ends within ±`LUCKY_MARGIN` (1.5% of the level goal, min 100) of the active
+secret number reveals a relic (popup tells which number it was). Overshoot → silently pick the next one.
 
 **Overdrive Rush**: charge 8 points with big matches **from your own move only** (4=1, 5=2, 6+=3; cascades don't count).
 Full → pulsing **IGNITE** button, the player chooses the moment. Rush: starts at 8 s, clock only runs on the player's turn,
-moves are free, board turns into 4 elements, every matching move +1.5 s and multiplier ×2→×3→×4→×6→×8→×10,
+moves are free, board turns into 5 elements (`OD_ELEM_COUNT`), every matching move +1.5 s and multiplier ×2→×3→×4→×6→×8→×10,
+**the rush multiplier, time bonus and jackpot base only count the player's own match — cascades pay normally** (owner found it OP),
 a move without a match resets to ×2 and −2 s, max 12 s. Ends in a **jackpot roll** (odds improve with peak multiplier).
 Effects keep their normal tier during the rush (no effect chaos).
 
@@ -59,6 +61,11 @@ Reactor Core (L4, countdown), Virus (L5, crawls and leaves Husks — deliberatel
 Fog (L7), Energy Leech (L8), Lava Crack (L9), Boss every 5 levels from L10 (only effects hurt it), Glitch (L12).
 Danger Zone: 3+ hazards on the board = coins ×1.5.
 
+**Sound**: no background music (owner found it irritating). Sound only for animations/effects and for countdowns
+about to run out (last 3 s of Rush / Last Chance, Reactor Core at 1). No UI clicks on slide/snap; coin tinkle is soft.
+
+**HUD**: the VAULT (this move's pot) sits directly next to the 🪙 total (left of it; portrait: top-left).
+
 **Visual rules from the owner**: screen flashes only for rare moments; no colour overlay for combos — the background
 gets more spectacular instead (warp stars, shockwaves, aurora); effects may be exaggerated; messages/toasts stay long enough.
 
@@ -66,4 +73,5 @@ gets more spectacular instead (warp stars, shockwaves, aurora); effects may be e
 - Shop prices: "fine for now", owner will test longer.
 - Overdrive Rush tuning: start time (8 s), +1.5 s per match, 12 s max, multiplier ladder, how harsh a miss feels.
 - Level goal curve (`levelGoal`) and hazard frequency are first estimates.
-- Lucky numbers may be too hard at high levels; options: shorter gap to the next number or a small "magnet" window.
+- Hidden relic margin (`LUCKY_MARGIN` 1.5%) is a first estimate — tune by how often relics show up.
+- Rush with 5 elements: check if it still feels like "continuous matches".
