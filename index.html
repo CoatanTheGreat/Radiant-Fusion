@@ -43,7 +43,8 @@
     box-shadow:0 0 14px rgba(0,207,255,.45); }
   .modeDesc { max-width:min(80vw,420px); margin-top:12px; font-size:12.5px; color:#9ab;
     letter-spacing:.02em; line-height:1.4; min-height:2.6em; }
-  #recipeBtn { position:absolute; top:10px; right:12px; z-index:9; padding:8px 16px;
+  #topBtns { position:absolute; top:10px; right:12px; z-index:9; display:flex; gap:8px; }
+  #recipeBtn, #soundBtn { padding:8px 16px;
     border:1px solid #7df9ff; border-radius:10px; background:rgba(0,40,60,.45); color:#7df9ff;
     font-size:15px; letter-spacing:.1em; box-shadow:0 0 12px rgba(0,207,255,.45); cursor:pointer; }
   #recipes { z-index:12; justify-content:flex-start; padding:5vh 6vw; overflow:hidden; }
@@ -117,7 +118,7 @@
     <div class="tap">TAP TO START</div>
     <div class="credit">Made by Coatan</div>
   </div>
-  <button id="recipeBtn">❓ HELP</button>
+  <div id="topBtns"><button id="soundBtn" aria-label="Sound on/off">🔊</button><button id="recipeBtn">❓ HELP</button></div>
   <div id="recipes" class="overlay hidden">
     <h2>❓ HELP</h2>
     <div id="helpScroll">
@@ -774,12 +775,16 @@ buildSprites();
 // Geluid: geen achtergrondmuziek (eigenaar vond het irritant). Alleen geluid bij animaties/effecten
 // en bij aflopende tellers (laatste 3 s van Rush / Last Chance, Reactor Core die bijna ontploft).
 let AC=null, master=null, noiseBuf=null;
+let soundOn=(()=>{ try{ return localStorage.getItem('rf_sound')!=='0'; }catch(e){ return true; } })();
+function setSound(on){ soundOn=on; try{ localStorage.setItem('rf_sound',on?'1':'0'); }catch(e){}
+  if(master&&AC) master.gain.setTargetAtTime(on?.7:0, AC.currentTime, 0.02);
+  const b=document.getElementById('soundBtn'); if(b){ b.textContent=on?'🔊':'🔇'; b.style.opacity=on?1:.6; } }
 
 function initAudio(){
   if(AC) return;
   try{
     AC=new (window.AudioContext||window.webkitAudioContext)();
-    master=AC.createGain(); master.gain.value=.7; master.connect(AC.destination);
+    master=AC.createGain(); master.gain.value=soundOn?.7:0; master.connect(AC.destination);
     noiseBuf=AC.createBuffer(1,AC.sampleRate*1,AC.sampleRate);
     const d=noiseBuf.getChannelData(0);
     for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1;
@@ -3188,8 +3193,13 @@ function render(now){
     ctx.restore(); }
   const playerLvl = currentLevel(); const borderCol = `hsla(${(200 + playerLvl*35)%360}, 100%, 70%, 0.7)`;
   
-  { const sp=1+0.14*easeOutExpo(GS.scorePop); ctx.save(); ctx.translate(L.scoreX, L.scoreY); ctx.scale(sp,sp);
-    ctx.font = 'bold '+L.scoreSize+'px Orbitron,Arial'; ctx.textAlign = 'left'; ctx.fillStyle = '#ffe98a'; ctx.shadowColor='rgba(255,190,40,'+(0.3+0.6*GS.scorePop)+')'; ctx.shadowBlur=8+16*GS.scorePop;
+  { const sp=1+0.14*easeOutExpo(GS.scorePop); ctx.save(); ctx.translate(L.scoreX, L.scoreY);
+    ctx.font = 'bold '+L.scoreSize+'px Orbitron,Arial'; ctx.textAlign = 'left';
+    { // in portret staan de 🔊/HELP-knoppen rechtsboven: krimp een groot totaal zodat het er niet onder schuift
+      const tb=document.getElementById('topBtns'); let maxX=GX+GW*0.62;
+      if(L.mode==='stack'&&tb){ const r=tb.getBoundingClientRect(), cr=cv.getBoundingClientRect(); if(r.width&&cr.width) maxX=(r.left-cr.left)*CW/cr.width-16; }
+      const w=ctx.measureText('🪙 '+Math.floor(GS.displayScore).toLocaleString('en-US')).width*sp; const fit=Math.min(1,(maxX-L.scoreX)/Math.max(1,w));
+      ctx.scale(sp*fit,sp*fit); } ctx.fillStyle = '#ffe98a'; ctx.shadowColor='rgba(255,190,40,'+(0.3+0.6*GS.scorePop)+')'; ctx.shadowBlur=8+16*GS.scorePop;
     ctx.fillText('🪙 ' + Math.floor(GS.displayScore).toLocaleString('en-US'), 0, 0); ctx.restore(); }
 
   ctx.font = 'bold 18px Orbitron,Arial'; ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(160,180,210,.95)';
@@ -3347,6 +3357,7 @@ function onTap(el,fn){
 }
 
 const recipeBtn = document.getElementById('recipeBtn'); const closeRecipesBtn = document.getElementById('closeRecipes');
+const soundBtn=document.getElementById('soundBtn'); if(soundBtn){ setSound(soundOn); onTap(soundBtn,()=>{ initAudio(); setSound(!soundOn); }); }
 if(recipeBtn) onTap(recipeBtn,()=>{ buildRecipeList(); document.getElementById('recipes').classList.remove('hidden'); });
 if(closeRecipesBtn) onTap(closeRecipesBtn,()=>{ document.getElementById('recipes').classList.add('hidden'); });
 

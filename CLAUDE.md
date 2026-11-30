@@ -62,7 +62,7 @@ Fog (L7), Energy Leech (L8), Lava Crack (L9), Boss every 5 levels from L10 (only
 Danger Zone: 3+ hazards on the board = coins ×1.5.
 
 **Sound**: no background music (owner found it irritating). Sound only for animations/effects and for countdowns
-about to run out (last 3 s of Rush / Last Chance, Reactor Core at 1). No UI clicks on slide/snap; coin tinkle is soft.
+about to run out (last 3 s of Rush / Last Chance, Reactor Core at 1). No UI clicks on slide/snap; coin tinkle is soft. 🔊/🔇 toggle next to HELP (localStorage `rf_sound`).
 
 **HUD**: the VAULT (this move's pot) sits directly next to the 🪙 total (left of it; portrait: top-left).
 
