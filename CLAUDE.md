@@ -26,6 +26,11 @@ Wave (wash lines), Coin (coins), Vortex (pull in), Radioactive (from L3: radiati
 - Per-tile payout multiplier for size: 4 ×1.8, 5 ×3, 6+ ×5. Big combos must feel worth the energy.
 - **No gold tiles** (owner disliked them) — effects create Coin tiles instead.
 - **Fusions (option A):** two 4+ matches of *different* elements in one move fuse (22 fusions, codex in Help).
+- **Codex (secret, persists across runs in localStorage):** undiscovered fusions show only a cryptic hint (no ingredients).
+  **Mastery** per fusion by use count: I → II at 3 uses → III at 7 (`MASTERY_AT`). II = bigger numbers, coins ×3;
+  III = **GIGA**: mirrored second explosion, coins ×4, full-screen spectacle.
+  **3 secret patterns**: Jackpot Cross (plus of Coins), Triple Rail (one slide → 3+ separate matches), Prism (all 6 basic
+  elements in one move, once per level). **Milestones** at 5/10/15/20/25 discoveries: a Relic + permanent +5% coins each.
 
 **Energy**: 1 tile slide = 1 ⚡, longer slides cost progressively more (drag limit and price use the same integer formula).
 The dilemma "do I have enough energy for the big combo?" is intentional.
@@ -75,3 +80,5 @@ gets more spectacular instead (warp stars, shockwaves, aurora); effects may be e
 - Level goal curve (`levelGoal`) and hazard frequency are first estimates.
 - Hidden relic margin (`LUCKY_MARGIN` 1.5%) is a first estimate — tune by how often relics show up.
 - Rush with 5 elements: check if it still feels like "continuous matches".
+- Codex tuning: mastery thresholds (3/7), pattern strength/frequency (Prism and Triple Rail frequency untested in real play),
+  permanent +5%/milestone coin bonus.

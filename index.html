@@ -125,7 +125,7 @@
       <div id="elementGlossary"></div>
       <div class="helpSectionTitle" id="codexTitle">✨ Fusion Codex</div>
       <div style="max-width:640px;font-size:13px;color:#9ab;text-align:center;margin:0 auto 10px;line-height:1.5;">
-        Match 3 = coins · 4 = small effect · 5 = big effect · 6+ or an L/T shape = huge effect.<br>Make two 4+ matches of <b>different</b> elements in one move to FUSE them. Every pair does something different — discover them all.
+        Match 3 = coins · 4 = small effect · 5 = big effect · 6+ or an L/T shape = huge effect.<br>Make two 4+ matches of <b>different</b> elements in one move to FUSE them. Which pair makes what is <b>secret</b> — follow the hints. Use a fusion again and again to master it: II is stronger, III is GIGA. Somewhere there are also secret patterns…
       </div>
       <div id="recipeList"></div>
       <div class="helpSectionTitle">⚛ Deep Mechanics</div>
@@ -1604,6 +1604,7 @@ function processRemovals() {
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nc=c+dx,nr=r+dy; if(inGrid(nc,nr)&&isHazard(GS.board[nr][nc])) rm.add(key(nc,nr)); } }
     GS.effectThisStep=false;
     applyElementEffects(groups, rm);
+    checkPatterns(groups, rm);
     if(GS.saveCore){ const sk=key(GS.saveCore.c,GS.saveCore.r); if(rm.has(sk)&&(!matched.has(sk)||GS.effectThisStep)){ const sc=GS.saveCore; GS.saveCore=null; saveProgress(sc.c,sc.r); } }
     const sizeBonus = {};
     for(const g of groups){
@@ -1755,66 +1756,147 @@ function applyEffect(e,rm){
 }
 
 const FUSIONS=[
-  {id:'0,1', n:'Plasma Cross',    col:'#ff4fa0', ops:['diag','row'],              d:'Plasma lances burn both diagonals and the row.'},
-  {id:'0,2', n:'Cryo Shock',      col:'#bdf3ff', ops:['freeze4','chain10'],       d:'Freezes every hazard and lightning hunts them down.'},
-  {id:'0,3', n:'Storm Surge',     col:'#5ab0ff', ops:['rowcolA','rowcolB'],       d:'Electrified water floods both rows and columns.'},
-  {id:'0,4', n:'Golden Circuit',  col:'#ffd21f', ops:['gold8','energy10'],        d:'8 tiles turn into Coins and +10 ⚡.'},
-  {id:'0,5', n:'Ion Vortex',      col:'#e0a0ff', ops:['allType:0','energyFull'],  d:'Pulls every Bolt off the board — energy full.'},
-  {id:'0,7', n:'Fusion Reactor',  col:'#b6ff4a', ops:['energyFull','free3','radius2'], d:'Energy full and your next 3 moves are free.'},
-  {id:'1,2', n:'Steam Geyser',    col:'#e8fbff', ops:['area2','energy6','husks'], d:'5×5 superheated steam, +6 ⚡, Husks melt.'},
-  {id:'1,3', n:'Boiling Sea',     col:'#ff8a6a', ops:['bottom3','husks'],         d:'The bottom three rows boil away.'},
-  {id:'1,4', n:'Molten Gold',     col:'#ffb020', ops:['gold10','area1'],          d:'10 tiles melt into Coins.'},
-  {id:'1,5', n:'Firestorm',       col:'#ff6a3a', ops:['radius3'],                 d:'A spinning firestorm clears everything within 3.'},
-  {id:'1,7', n:'Meltdown Nova',   col:'#c8ff4a', ops:['radius4','nuke'],          d:'A nuclear fireball with radius 4.'},
-  {id:'2,3', n:'Glacier',         col:'#9ee8ff', ops:['freeze5','husks','rows3'], d:'Hazards frozen 5 turns; three rows shatter.'},
-  {id:'2,4', n:'Golden Frost',    col:'#ffe27a', ops:['gold10','freeze3'],        d:'10 tiles turn into Coins; hazards freeze 3 turns.'},
-  {id:'2,5', n:'Blizzard Spiral', col:'#d6f6ff', ops:['allType:2','radius2'],     d:'Every Ice tile spirals away.'},
-  {id:'2,7', n:'Cryo Mutation',   col:'#a0ffe0', ops:['hazToCoin','freeze3'],     d:'Every hazard mutates into a Coin.'},
-  {id:'3,4', n:'Treasure Tide',   col:'#ffd27a', ops:['allType:4','coin3'],       d:'Every Coin washes into the vault — coins ×3 this move.'},
-  {id:'3,5', n:'Maelstrom',       col:'#4f7bff', ops:['radius3','husks'],         d:'A whirlpool swallows everything within 3.'},
-  {id:'3,7', n:'Toxic Tide',      col:'#7dff9a', ops:['bottom3','killVirus','husks'], d:'Washes the bottom rows and every Virus away.'},
-  {id:'4,5', n:'Black Market',    col:'#ffcc66', ops:['allType:4','vault2'],      d:'All Coins vanish — the vault doubles.'},
-  {id:'4,7', n:'Alchemy',         col:'#e8ff6a', ops:['toCoin12'],                d:'12 tiles transmute into Coins.'},
-  {id:'5,7', n:'Event Horizon',   col:'#b48cff', ops:['radius3','pullHazards'],   d:'Everything within 3 collapses — hazards pulled in.'},
-  {id:'same',n:'Overload',        col:'#ffffff', ops:['rows3','cols3'],           d:'Two big matches of one element: 3 rows and 3 columns explode.'},
+  {id:'0,1', hint:'Lightning sets the sky on fire.', n:'Plasma Cross',    col:'#ff4fa0', ops:['diag','row'],              d:'Plasma lances burn both diagonals and the row.'},
+  {id:'0,2', hint:'A spark trapped in frost.', n:'Cryo Shock',      col:'#bdf3ff', ops:['freeze4','chain10'],       d:'Freezes every hazard and lightning hunts them down.'},
+  {id:'0,3', hint:'Never swim in a thunderstorm.', n:'Storm Surge',     col:'#5ab0ff', ops:['rowcolA','rowcolB'],       d:'Electrified water floods both rows and columns.'},
+  {id:'0,4', hint:'Power has a price — and pays it back.', n:'Golden Circuit',  col:'#ffd21f', ops:['gold8','energy10'],        d:'8 tiles turn into Coins and +10 ⚡.'},
+  {id:'0,5', hint:'A spinning storm drinks the lightning.', n:'Ion Vortex',      col:'#e0a0ff', ops:['allType:0','energyFull'],  d:'Pulls every Bolt off the board — energy full.'},
+  {id:'0,7', hint:'Energy meets its unstable twin.', n:'Fusion Reactor',  col:'#b6ff4a', ops:['energyFull','free3','radius2'], d:'Energy full and your next 3 moves are free.'},
+  {id:'1,2', hint:'Opposites that hiss.', n:'Steam Geyser',    col:'#e8fbff', ops:['area2','energy6','husks'], d:'5×5 superheated steam, +6 ⚡, Husks melt.'},
+  {id:'1,3', hint:'Make the ocean boil.', n:'Boiling Sea',     col:'#ff8a6a', ops:['bottom3','husks'],         d:'The bottom three rows boil away.'},
+  {id:'1,4', hint:'What the alchemist’s furnace melts.', n:'Molten Gold',     col:'#ffb020', ops:['gold10','area1'],          d:'10 tiles melt into Coins.'},
+  {id:'1,5', hint:'A fire that learned to spin.', n:'Firestorm',       col:'#ff6a3a', ops:['radius3'],                 d:'A spinning firestorm clears everything within 3.'},
+  {id:'1,7', hint:'Never light a match near the core.', n:'Meltdown Nova',   col:'#c8ff4a', ops:['radius4','nuke'],          d:'A nuclear fireball with radius 4.'},
+  {id:'2,3', hint:'When the tide stands still.', n:'Glacier',         col:'#9ee8ff', ops:['freeze5','husks','rows3'], d:'Hazards frozen 5 turns; three rows shatter.'},
+  {id:'2,4', hint:'Cold, hard cash.', n:'Golden Frost',    col:'#ffe27a', ops:['gold10','freeze3'],        d:'10 tiles turn into Coins; hazards freeze 3 turns.'},
+  {id:'2,5', hint:'Snow caught in a whirlwind.', n:'Blizzard Spiral', col:'#d6f6ff', ops:['allType:2','radius2'],     d:'Every Ice tile spirals away.'},
+  {id:'2,7', hint:'Freeze the mutation before it spreads.', n:'Cryo Mutation',   col:'#a0ffe0', ops:['hazToCoin','freeze3'],     d:'Every hazard mutates into a Coin.'},
+  {id:'3,4', hint:'Treasure washed ashore.', n:'Treasure Tide',   col:'#ffd27a', ops:['allType:4','coin3'],       d:'Every Coin washes into the vault — coins ×3 this move.'},
+  {id:'3,5', hint:'Where the sea swallows ships.', n:'Maelstrom',       col:'#4f7bff', ops:['radius3','husks'],         d:'A whirlpool swallows everything within 3.'},
+  {id:'3,7', hint:'A tide that glows in the dark.', n:'Toxic Tide',      col:'#7dff9a', ops:['bottom3','killVirus','husks'], d:'Washes the bottom rows and every Virus away.'},
+  {id:'4,5', hint:'Money vanishing into a hole.', n:'Black Market',    col:'#ffcc66', ops:['allType:4','vault2'],      d:'All Coins vanish — the vault doubles.'},
+  {id:'4,7', hint:'Turning poison into gold.', n:'Alchemy',         col:'#e8ff6a', ops:['toCoin12'],                d:'12 tiles transmute into Coins.'},
+  {id:'5,7', hint:'A hole that glows before it swallows.', n:'Event Horizon',   col:'#b48cff', ops:['radius3','pullHazards'],   d:'Everything within 3 collapses — hazards pulled in.'},
+  {id:'same', hint:'Too much of one good thing.',n:'Overload',        col:'#ffffff', ops:['rows3','cols3'],           d:'Two big matches of one element: 3 rows and 3 columns explode.'},
 ];
 let fusionsFound=new Set(JSON.parse(store.get('rf_fusions2')||'[]'));
+/* ---------------------------------------------------------------------
+ * CODEX: geheime fusions (alleen een cryptische hint tot je hem vindt), 3 geheime PATRONEN,
+ * MEESTERSCHAP per fusion (I → II → III, III = giga) en MIJLPALEN (Relic + permanent +5% coins).
+ * Alles blijft bewaard over runs heen (localStorage).
+ * ------------------------------------------------------------------- */
+const PATTERNS=[
+  {id:'cross', n:'Jackpot Cross', col:'#ffd21f', hint:'Coins that cross paths.', how:'A plus-shaped match of Coins (3 across and 3 down through the same centre).',
+   d:'8 tiles turn into Coins, every Coin flies into the vault and coins ×5 this move.'},
+  {id:'rail',  n:'Triple Rail',   col:'#7df9ff', hint:'One slide, three tracks.', how:'One slide that makes 3 or more separate matches at once.',
+   d:'Lightning rails tear through the slid line and its neighbours (5 lines), +3 free moves.'},
+  {id:'prism', n:'Prism',         col:'#ff7ad9', hint:'Every colour of the reactor in a single move.', how:'Match all six basic elements in one move (cascades count).',
+   d:'Energy full, Overdrive fully charged and 16 tiles turn into Coins (once per level).'},
+];
+let patternsFound=new Set(JSON.parse(store.get('rf_patterns')||'[]'));
+let fusionUses=JSON.parse(store.get('rf_fusionUses')||'{}');
+const MASTERY_AT=[0,3,7]; // gebruik nr. 3 = II, gebruik nr. 7 = III
+function masteryOf(id){ const u=fusionUses[id]||0; return u>=MASTERY_AT[2]?3:(u>=MASTERY_AT[1]?2:1); }
+const ROMAN=['','I','II','III'];
+const CODEX_MILESTONES=[5,10,15,20,25];
+function codexTotal(){ return FUSIONS.length+PATTERNS.length; }
+function codexFound(){ return fusionsFound.size+patternsFound.size; }
+function codexClaimed(){ return +(store.get('rf_codexMs')||0); }
+function codexBonus(){ return 1+0.05*codexClaimed(); }
+function checkCodexMilestones(){
+  let claimed=codexClaimed(); const found=codexFound();
+  while(claimed<CODEX_MILESTONES.length&&found>=CODEX_MILESTONES[claimed]){
+    claimed++; store.set('rf_codexMs',String(claimed));
+    const relicLeft=RELICS.some(r=>!hasRelic(r.id)); if(relicLeft) GS.pendingRelicOffer=(+GS.pendingRelicOffer||0)+1;
+    showPopup('📖 CODEX '+CODEX_MILESTONES[claimed-1]+'/'+codexTotal(), (relicLeft?'A Relic reveals itself — and ':'')+'all coins +'+(claimed*5)+'% forever (every run).', '#c26bff'); sfx.jackpot();
+  }
+}
+function discoverPattern(p){
+  if(patternsFound.has(p.id)) return;
+  patternsFound.add(p.id); store.set('rf_patterns',JSON.stringify([...patternsFound]));
+  showPopup('🔮 SECRET PATTERN · '+p.n.toUpperCase(), p.how+' — '+p.d, p.col); sfx.unlock(); checkCodexMilestones();
+}
+// Geheime patronen: aangeroepen per match-stap, na de normale effecten.
+function checkPatterns(groups,rm){
+  if(GS.tut.active||!featureOn('fusion')) return;
+  const fire=(id,cx,cy)=>{ const p=PATTERNS.find(q=>q.id===id); applyPattern(p,rm,cx,cy); discoverPattern(p); };
+  // Jackpot Cross: plus-vorm van Coins
+  if(!GS.crossThisTurn) for(const g of groups){ if(g.t!==COIN) continue; const set=new Set(g.cells.map(([c,r])=>key(c,r)));
+    const ctr=g.cells.find(([c,r])=>set.has(key(c-1,r))&&set.has(key(c+1,r))&&set.has(key(c,r-1))&&set.has(key(c,r+1)));
+    if(ctr){ GS.crossThisTurn=true; fire('cross',ctr[0],ctr[1]); break; } }
+  // Triple Rail: 3+ losse matches uit je eigen slide
+  if(GS.comboChain===1&&GS.currentTurnIsSlide&&GS.lastSlideLine&&groups.filter(g=>ELEMENT_SET.has(g.t)).length>=3){ const sl=GS.lastSlideLine;
+    fire('rail', sl.axis==='col'?sl.idx:Math.floor(COLS/2), sl.axis==='row'?sl.idx:Math.floor(ROWS/2)); }
+  // Prism: alle 6 basiselementen in één zet
+  if(!GS.prismThisTurn&&!GS.hyper&&GS.prismLevel!==currentLevel()&&ELEMENTS_BASE.every(t=>GS.chainElems.has(t))){ GS.prismThisTurn=true; GS.prismLevel=currentLevel(); fire('prism',Math.floor(COLS/2),Math.floor(ROWS/2)); }
+}
+function applyPattern(p,rm,c0,r0){
+  const px=cX(c0)+T/2, py=cY(r0)+T/2; GS.effectThisStep=true;
+  if(p.id==='cross'){ makeGold(8,rm); for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){ const cl=GS.board[r][c]; if(cl&&cl.t===COIN){ rm.add(key(c,r)); fxSuck(cX(c)+T/2,cY(r)+T/2,px,py); } }
+    GS.turnCoinMult=Math.max(GS.turnCoinMult||1,5); flyCoins(px,py,2000,'#ffd21f'); }
+  else if(p.id==='rail'){ const sl=GS.lastSlideLine; for(let d=-2;d<=2;d++){
+      if(sl.axis==='row'){ const rr=sl.idx+d; if(rr<0||rr>=ROWS) continue; lineCells(rm,0,rr,1,0); fxLaser(GX,cY(rr)+T/2,GX+GW,cY(rr)+T/2,p.col); }
+      else { const cc=sl.idx+d; if(cc<0||cc>=COLS) continue; lineCells(rm,cc,0,0,1); fxLaser(cX(cc)+T/2,GY,cX(cc)+T/2,GY+GH,p.col); } }
+    GS.freeMoves=Math.max(GS.freeMoves||0,3); addText(px,py+44,'FREE MOVES ×3','#b6ff4a',30); }
+  else if(p.id==='prism'){ energyGain(ENERGY_MAX,px,py); mutate(rm,c0,r0,16,COIN); if(!GS.hyper){ GS.odCharge=OD_POINTS; GS.odReady=true; GS.odPulse=1; } }
+  addText(px,py-10,'🔮 '+p.n.toUpperCase()+' 🔮',p.col,52); fxRing(px,py,p.col,T*4); fxRing(px,py,'#ffffff',T*2.5); bgShock(p.col); bgShock('#ffffff'); bgShock(p.col);
+  flashScreen(p.col,0.5); hitstop(0.16); boom(2.2); GS.shake=Math.max(GS.shake,20); GS.shakeSpecial=true; GS.timeScale=Math.min(GS.timeScale,0.25);
+  bossHit(6,px,py,p.col); clearFogNear(c0,r0,3);
+}
 function fusionDef(a,b){ if(a===b) return FUSIONS.find(f=>f.id==='same'); return FUSIONS.find(f=>f.id===Math.min(a,b)+','+Math.max(a,b)); }
 function applyFusion(A,B,rm){
   const def=fusionDef(A.t,B.t); if(!def) return false; GS.effectThisStep=true;
+  const before=masteryOf(def.id); fusionUses[def.id]=(fusionUses[def.id]||0)+1; store.set('rf_fusionUses',JSON.stringify(fusionUses));
+  const m=masteryOf(def.id); const k=[1,1.5,2][m-1];
   const ax=cX(A.c)+T/2, ay=cY(A.r)+T/2, bx=cX(B.c)+T/2, by=cY(B.r)+T/2; const mx=(ax+bx)/2, my=(ay+by)/2;
   const mc=clamp(Math.round((A.c+B.c)/2),0,COLS-1), mr=clamp(Math.round((A.r+B.r)/2),0,ROWS-1);
   fxFuseLink(ax,ay,bx,by,def.col);
+  // echo=true: de tweede (gespiegelde) ontploffing van een Mastery III-fusion — alleen de ruimtelijke ops
+  const run=(mc,mr,echo)=>{ const mx=cX(mc)+T/2, my=cY(mr)+T/2;
   for(const op of def.ops){
     const [nm,arg]=op.split(':');
     if(nm==='diag'){ for(const [dc,dr] of [[1,1],[-1,-1],[1,-1],[-1,1]]){ lineCells(rm,mc,mr,dc,dr); fxLaser(mx,my,mx+dc*GW,my+dr*GW,def.col); } }
-    else if(nm==='row') { lineCells(rm,0,mr,1,0); fxLaser(GX,my,GX+GW,my,def.col); }
-    else if(nm==='rowcolA'||nm==='rowcolB'){ const P=nm==='rowcolA'?A:B; lineCells(rm,0,P.r,1,0); lineCells(rm,P.c,0,0,1); fxLaser(GX,cY(P.r)+T/2,GX+GW,cY(P.r)+T/2,def.col); fxLaser(cX(P.c)+T/2,GY,cX(P.c)+T/2,GY+GH,def.col); }
-    else if(nm==='rows3'||nm==='cols3'){ for(let d=-1;d<=1;d++){ if(nm==='rows3'){ const rr=clamp(mr+d,0,ROWS-1); lineCells(rm,0,rr,1,0); fxLaser(GX,cY(rr)+T/2,GX+GW,cY(rr)+T/2,def.col); } else { const cc=clamp(mc+d,0,COLS-1); lineCells(rm,cc,0,0,1); fxLaser(cX(cc)+T/2,GY,cX(cc)+T/2,GY+GH,def.col); } } }
-    else if(nm.startsWith('area')){ collectArea(rm,mc,mr,+nm.slice(4)); }
-    else if(nm.startsWith('radius')){ collectRadius(rm,mc,mr,+nm.slice(6)+0.3); for(const k of rm){ const [c,r]=k.split(',').map(Number); fxSuck(cX(c)+T/2,cY(r)+T/2,mx,my); } }
-    else if(nm==='bottom3'){ for(let r=Math.max(0,ROWS-3);r<ROWS;r++) lineCells(rm,0,r,1,0); fxWave(ROWS-3); }
-    else if(nm.startsWith('gold')){ makeGold(+nm.slice(4),rm); }
-    else if(nm.startsWith('energy')){ if(nm==='energyFull') energyGain(ENERGY_MAX,mx,my); else energyGain(+nm.slice(6),mx,my); }
-    else if(nm.startsWith('free')){ GS.freeMoves=Math.max(GS.freeMoves||0,+nm.slice(4)); addText(mx,my+40,'FREE MOVES ×'+nm.slice(4),'#b6ff4a',28); }
-    else if(nm.startsWith('freeze')){ freezeHazards(+nm.slice(6)); coolLava(rm); }
-    else if(nm.startsWith('chain')){ zapRandom(rm,+nm.slice(5),mx,my,def.col,true); }
+    else if(nm==='row') { lineCells(rm,0,mr,1,0); fxLaser(GX,my,GX+GW,my,def.col); if(m>=2){ lineCells(rm,mc,0,0,1); fxLaser(mx,GY,mx,GY+GH,def.col); } }
+    else if(nm==='rowcolA'||nm==='rowcolB'){ const P=echo?{c:mc,r:mr}:(nm==='rowcolA'?A:B); for(let d=-(m-1);d<=m-1;d++){ const pr=clamp(P.r+d,0,ROWS-1), pc=clamp(P.c+d,0,COLS-1); lineCells(rm,0,pr,1,0); lineCells(rm,pc,0,0,1); fxLaser(GX,cY(pr)+T/2,GX+GW,cY(pr)+T/2,def.col); fxLaser(cX(pc)+T/2,GY,cX(pc)+T/2,GY+GH,def.col); } }
+    else if(nm==='rows3'||nm==='cols3'){ for(let d=-m;d<=m;d++){ if(nm==='rows3'){ const rr=clamp(mr+d,0,ROWS-1); lineCells(rm,0,rr,1,0); fxLaser(GX,cY(rr)+T/2,GX+GW,cY(rr)+T/2,def.col); } else { const cc=clamp(mc+d,0,COLS-1); lineCells(rm,cc,0,0,1); fxLaser(cX(cc)+T/2,GY,cX(cc)+T/2,GY+GH,def.col); } } }
+    else if(nm.startsWith('area')){ collectArea(rm,mc,mr,+nm.slice(4)+m-1); }
+    else if(nm.startsWith('radius')){ collectRadius(rm,mc,mr,+nm.slice(6)+m-1+0.3); for(const k2 of rm){ const [c,r]=k2.split(',').map(Number); fxSuck(cX(c)+T/2,cY(r)+T/2,mx,my); } }
+    else if(nm==='bottom3'){ for(let r=Math.max(0,ROWS-2-m);r<ROWS;r++) lineCells(rm,0,r,1,0); fxWave(Math.max(0,ROWS-2-m)); }
+    else if(echo) continue; // hieronder: niet-ruimtelijke ops, maar één keer
+    else if(nm.startsWith('gold')){ makeGold(Math.round(+nm.slice(4)*k),rm); }
+    else if(nm.startsWith('energy')){ if(nm==='energyFull') energyGain(ENERGY_MAX,mx,my); else energyGain(Math.round(+nm.slice(6)*k),mx,my); }
+    else if(nm.startsWith('free')&&!nm.startsWith('freeze')){ const n=+nm.slice(4)+m-1; GS.freeMoves=Math.max(GS.freeMoves||0,n); addText(mx,my+40,'FREE MOVES ×'+n,'#b6ff4a',28); }
+    else if(nm.startsWith('freeze')){ freezeHazards(+nm.slice(6)+m-1); coolLava(rm); }
+    else if(nm.startsWith('chain')){ zapRandom(rm,Math.round(+nm.slice(5)*k),mx,my,def.col,true); }
     else if(nm==='husks'){ for(const [c,r] of hazardCells(true)) if(GS.board[r][c].t===HUSK) rm.add(key(c,r)); GS.lavas=[]; }
     else if(nm==='allType'){ const t=+arg; for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++) if(GS.board[r][c]&&GS.board[r][c].t===t){ rm.add(key(c,r)); fxSuck(cX(c)+T/2,cY(r)+T/2,mx,my); } }
     else if(nm==='hazToCoin'){ for(const [c,r] of hazardCells(true)){ const cl=GS.board[r][c]; cl.t=COIN; cl.frozen=0; cl.gold=false; fxRing(cX(c)+T/2,cY(r)+T/2,'#ffb020',T); } }
-    else if(nm==='coin3'){ GS.turnCoinMult=3; }
-    else if(nm==='vault2'){ GS.vaultCoins*=2; GS.vaultPulse=2; GS.vaultFlash=1; addText(VAULT_X,VAULT_Y-90,'VAULT ×2','#ffd21f',36); }
-    else if(nm==='toCoin12'){ mutate(rm,mc,mr,12,COIN); }
+    else if(nm==='coin3'){ GS.turnCoinMult=Math.max(GS.turnCoinMult||1,[3,4,6][m-1]); }
+    else if(nm==='vault2'){ const f=[2,3,4][m-1]; GS.vaultCoins*=f; GS.vaultPulse=2; GS.vaultFlash=1; addText(VAULT_X,VAULT_Y-90,'VAULT ×'+f,'#ffd21f',36); }
+    else if(nm==='toCoin12'){ mutate(rm,mc,mr,Math.round(12*k),COIN); }
     else if(nm==='killVirus'){ for(const [c,r] of hazardCells(false)) if(GS.board[r][c].t===PZ) rm.add(key(c,r)); }
     else if(nm==='pullHazards'){ for(const [c,r] of hazardCells(false)){ rm.add(key(c,r)); fxSuck(cX(c)+T/2,cY(r)+T/2,mx,my); } }
     else if(nm==='nuke'){ fxNuke(mx,my); }
+  } };
+  run(mc,mr,false);
+  const label='✦ '+def.n.toUpperCase()+(m>1?' '+ROMAN[m]:'')+' ✦';
+  clearFogNear(mc,mr,3); bossHit(5*m,mx,my,def.col); chargeOD(Math.min(3,A.tier||1)+Math.min(3,B.tier||1)+(m-1), def.col);
+  GS.turnCoinMult=Math.max(GS.turnCoinMult||1,[2,3,4][m-1]);
+  if(m===3){ // GIGA: gespiegelde tweede ontploffing, coins ×4, het hele scherm doet mee
+    const ec=COLS-1-mc, er=ROWS-1-mr; const ex=cX(ec)+T/2, ey=cY(er)+T/2;
+    fxLaser(mx,my,ex,ey,'#ffffff'); fxLaser(mx,my,ex,ey,def.col); run(ec,er,true); collectRadius(rm,ec,er,2.3);
+    fxRing(ex,ey,def.col,T*5); fxRing(mx,my,'#ffffff',T*6); fxRing(CW/2,CH/2,def.col,GW*0.7);
+    for(let i=0;i<4;i++) bgShock(i%2?'#ffffff':def.col);
+    flashScreen(def.col,0.75); addText(CW/2,GY+GH*0.3,'✦✦✦ GIGA '+def.n.toUpperCase()+' ✦✦✦',def.col,58); addText(CW/2,GY+GH*0.3+60,'MASTERY III · COINS ×4','#ffd21f',32);
+    for(let i=0;i<8;i++) burst(GX+Math.random()*GW,GY+Math.random()*GH,i%2?def.col:'#ffffff',22);
+    hitstop(0.3); boom(2.8); setTimeout(()=>boom(2.2),220); GS.shake=30; GS.shakeSpecial=true; GS.timeScale=0.12;
+  } else {
+    addText(mx,my-10,label,def.col,46+(m-1)*8); fxRing(mx,my,def.col,T*(3+m-1)); bgShock(def.col); bgShock('#ffffff'); if(m===2) bgShock(def.col);
+    hitstop(0.14); boom(1.8+0.3*(m-1)); GS.shake=Math.max(GS.shake,16+4*(m-1)); GS.shakeSpecial=true; GS.timeScale=Math.min(GS.timeScale,0.3);
   }
-  clearFogNear(mc,mr,3); bossHit(5,mx,my,def.col); chargeOD(Math.min(3,A.tier||1)+Math.min(3,B.tier||1), def.col);
-  GS.turnCoinMult=Math.max(GS.turnCoinMult||1,2);
-  addText(mx,my-10,'✦ '+def.n.toUpperCase()+' ✦',def.col,46); fxRing(mx,my,def.col,T*3); bgShock(def.col); bgShock('#ffffff');
-  hitstop(0.14); boom(1.8); GS.shake=Math.max(GS.shake,16); GS.shakeSpecial=true; GS.timeScale=Math.min(GS.timeScale,0.3);
   if(!fusionsFound.has(def.id)){ fusionsFound.add(def.id); store.set('rf_fusions2',JSON.stringify([...fusionsFound]));
-    showPopup('✨ NEW FUSION · '+fusionsFound.size+'/'+FUSIONS.length, def.n+' — '+def.d, def.col); sfx.unlock(); }
+    showPopup('✨ NEW FUSION · '+fusionsFound.size+'/'+FUSIONS.length, def.n+' — '+def.d+' (Use it '+MASTERY_AT[1]+'× to reach Mastery II.)', def.col); sfx.unlock(); checkCodexMilestones(); }
+  else if(m>before){ showPopup('✦ '+def.n.toUpperCase()+' · MASTERY '+ROMAN[m], m===3?'MASTERED! From now on it explodes twice (mirrored), hits much harder and pays coins ×4.':'Stronger effect and coins ×3 for the move. Reach '+MASTERY_AT[2]+' uses for GIGA Mastery III.', def.col); sfx.jackpot(); }
   return true;
 }
 function applyElementEffects(groups,rm){
@@ -2371,7 +2453,7 @@ function startResolve(isSlide){
   GS.chainRecipes.clear(); GS.hyperThisChain=false; GS.hyperPending=false;
   GS.jackpotArmed=false; GS.bombBoomsThisTurn=0; GS.moveEarned=0;
   GS.bigChainElems.clear(); GS.reactionsThisTurn=0; GS.turnRemovedTotal=0; GS.turnBestCombo=0; 
-  GS.currentTurnIsSlide = isSlide; GS.turnFx=[]; GS.fusedThisTurn=false; GS.turnCoinMult=1;
+  GS.currentTurnIsSlide = isSlide; GS.turnFx=[]; GS.fusedThisTurn=false; GS.turnCoinMult=1; GS.crossThisTurn=false; GS.prismThisTurn=false;
   if(isSlide) {
       for(let r=0; r<ROWS; r++) for(let c=0; c<COLS; c++) {
           if (GS.board[r][c] && GS.board[r][c].t === 6) GS.board[r][c].dormant = false;
@@ -2489,7 +2571,7 @@ function vaultOverflowTick(dt){
   }
 }
 function flyCoins(x,y,total,col){
-  total=total*rewardMult()*dangerMult()*(GS.turnCoinMult||1)*(GS.coinMagnet||1);
+  total=total*rewardMult()*dangerMult()*(GS.turnCoinMult||1)*(GS.coinMagnet||1)*codexBonus();
   if(GS.hyper&&GS.comboChain<=1){ total*=(GS.odMult||2); GS.odEarn=(GS.odEarn||0)+total; } // alleen je eigen zet telt in de rush
   total=Math.round(total);
   const n=clamp(Math.round(3+Math.log2(total+1)*2),3,20);
@@ -3305,7 +3387,7 @@ function render(now){
   ctx.restore();
 }
 
-if(location.hash==='#debug'){ window.__rfLayout=()=>({CW,CH,GX,GY,COLS,ROWS}); window.__rf={GS, earnCoins, checkLuckyLanding, luckyMargin, showLevelComplete, startNextLevel, levelGoal, startOverdrive, spawnSaveCore, spawnBoss, spawnFog, spawnLava, loadSave, updateHazards, doStep, checkLevelUp, showGameOver, flyCoins, makeHazard, trySpawnHazard, applyTurnStatuses, startResolve, get COLS(){return COLS;}, get ROWS(){return ROWS;}, FUSIONS}; }
+if(location.hash==='#debug'){ window.__rfLayout=()=>({CW,CH,GX,GY,COLS,ROWS}); window.__rf={GS, earnCoins, checkLuckyLanding, luckyMargin, applyFusion, checkPatterns, masteryOf, codexFound, codexBonus, buildRecipeList, fusionDef, showLevelComplete, startNextLevel, levelGoal, startOverdrive, spawnSaveCore, spawnBoss, spawnFog, spawnLava, loadSave, updateHazards, doStep, checkLevelUp, showGameOver, flyCoins, makeHazard, trySpawnHazard, applyTurnStatuses, startResolve, get COLS(){return COLS;}, get ROWS(){return ROWS;}, FUSIONS}; }
 function updateIgniteBtn(){ const b=document.getElementById('igniteBtn'); if(!b) return; const show=canIgnite();
   if(show){ const MM=L.mult; let x,y; if(MM.horiz){ x=GX+GW/2; y=MM.y+MM.h/2; } else { x=GX+GW/2; y=GY+GH+44; } b.style.left=Math.round(x*viewW/CW)+'px'; b.style.top=Math.round(y*viewH/CH)+'px'; }
   if((b.style.display!=='none')!==show) b.style.display=show?'block':'none'; }
@@ -3341,12 +3423,24 @@ function buildElementGlossary(){
 
 function buildRecipeList(){
   buildElementGlossary(); const el=document.getElementById('recipeList'); el.innerHTML='';
-  const t=document.getElementById('codexTitle'); if(t) t.textContent='✨ Fusion Codex · '+fusionsFound.size+'/'+FUSIONS.length+' discovered';
+  const found=codexFound(), tot=codexTotal(), cl=codexClaimed();
+  const t=document.getElementById('codexTitle'); if(t) t.textContent='✨ Fusion Codex · '+found+'/'+tot+' discovered';
+  const add=(cls,html)=>{ const d=document.createElement('div'); d.className=cls; d.innerHTML=html; el.appendChild(d); };
+  const next=CODEX_MILESTONES[cl];
+  add('eg wide','<div class="nm" style="color:#c26bff;">📖 Codex rewards</div><div class="ds">Milestones at '+CODEX_MILESTONES.join(' · ')+' discoveries: each one reveals a Relic and adds +5% to all coins, forever. '+
+    'Bonus now: <b style="color:#ffd21f">+'+(cl*5)+'%</b>'+(next?' · next at <b style="color:#eaf6ff">'+next+'</b> ('+(next-found)+' to go)':' · all milestones reached!')+'</div>');
   for(const f of FUSIONS){
-    const on=fusionsFound.has(f.id); const d=document.createElement('div'); d.className='rc '+(on?'on':'off');
-    d.innerHTML='<div class="nm" style="'+(on?'color:'+f.col+';text-shadow:0 0 8px '+f.col+';':'')+'">'+(on?'✦ '+f.n:'??? — undiscovered')+'</div>'+
-      '<div class="ds"><b style="color:#cde">'+(f.id==='same'?'Same element ×2':f.id.split(',').map(n=>ENAMES[+n]).join(' + '))+'</b>'+(on?' — '+f.d:'')+'</div>';
-    el.appendChild(d);
+    const on=fusionsFound.has(f.id);
+    if(!on){ add('rc off','<div class="nm" style="color:#667;text-shadow:none;">??? — undiscovered</div><div class="ds"><i style="color:#b9a6e0">“'+f.hint+'”</i></div>'); continue; }
+    const m=masteryOf(f.id), u=fusionUses[f.id]||0; const stars='✦'.repeat(m)+'<span style="opacity:.25">'+'✦'.repeat(3-m)+'</span>';
+    const prog=m<3?' · '+u+'/'+MASTERY_AT[m]+' uses to '+ROMAN[m+1]:' · <b style="color:#ffd21f">GIGA</b>';
+    add('rc on','<div class="nm" style="color:'+f.col+';text-shadow:0 0 8px '+f.col+';">'+f.n+' <span style="font-size:13px">'+stars+' '+ROMAN[m]+'</span></div>'+
+      '<div class="ds"><b style="color:#cde">'+(f.id==='same'?'Same element ×2':f.id.split(',').map(n=>ENAMES[+n]).join(' + '))+'</b> — '+f.d+'<br><span style="color:#8a9">Mastery '+ROMAN[m]+prog+'</span></div>');
+  }
+  for(const p of PATTERNS){
+    const on=patternsFound.has(p.id);
+    if(!on) add('rc off','<div class="nm" style="color:#667;text-shadow:none;">🔮 ??? — secret pattern</div><div class="ds"><i style="color:#b9a6e0">“'+p.hint+'”</i></div>');
+    else add('rc on','<div class="nm" style="color:'+p.col+';text-shadow:0 0 8px '+p.col+';">🔮 '+p.n+'</div><div class="ds"><b style="color:#cde">'+p.how+'</b> — '+p.d+'</div>');
   }
 }
 
