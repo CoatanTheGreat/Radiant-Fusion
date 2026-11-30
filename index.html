@@ -127,7 +127,7 @@
       <div id="mechanicsGlossary" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:920px;margin:0 auto;">
         <div class="eg wide"><div class="nm" style="color:#ff2d78;">🚀 Overdrive &amp; Jackpot Roll</div><div class="ds">REACTOR IGNITION: light 5 different element cells — a 5+ match lights its element’s cell, a 4-match half, a fusion lights both. When 5 are lit: a 12-second rush — free moves, all coins ×3 and every match one tier stronger. At the end a Jackpot Roll multiplies everything you earned (×2 up to ×25).</div></div>
         <div class="eg wide"><div class="nm" style="color:#7df9ff;">💾 Save Core</div><div class="ds">From level 2, now and then. It floats in a fixed column and drops one row every move — tiles slide behind it. Hit it with an effect before it falls off the bottom. Saved runs can be continued as often as you like.</div></div>
-        <div class="eg wide"><div class="nm" style="color:#c26bff;">⚛ Relics &amp; 🍀 Lucky Numbers</div><div class="ds">Relics are rare: buy a Relic Crate in the shop, or reach a lucky score (12,345 · 77,777 · 123,456 · 333,333 · 666,666 · 1,234,567 …) to discover one.</div></div>
+        <div class="eg wide"><div class="nm" style="color:#c26bff;">⚛ Relics &amp; 🍀 Lucky Numbers</div><div class="ds">Relics are rare: buy a Relic Crate in the shop, or land EXACTLY on the lucky number shown in the HUD (like 12,345 · 22,222 · 123,456 · 666,666) at the end of a move. Overshoot it and a new lucky number appears further on. Tip: the drag preview shows the exact coins of a plain match (cascades can add more).</div></div>
         <div class="eg"><div class="nm" style="color:#ff3a2a;">☢ Reactor Core · L4</div><div class="ds">Counts down every move. Defuse it with a match next to it — bonus × moves left. At 0: meltdown.</div></div>
         <div class="eg"><div class="nm" style="color:#ff4f8b;">🦠 Virus · L5</div><div class="ds">Crawls one cell per move, leaves dead Husks and splits. Purge it with a match next to it or radiation.</div></div>
         <div class="eg"><div class="nm" style="color:#ff9a3a;">🕳 Black Hole · L6</div><div class="ds">Eats a neighbour every move and gains mass. Harvest payout × mass — but it implodes when too heavy.</div></div>
@@ -984,7 +984,7 @@ function reset(){
   GS.moveCount=0; GS.lastSwipe=null; GS.echoActive=false; GS.echoDoneForMove=0;
   GS.adrenalineCharges=1; GS.adrenalineUsed=0; GS.telegraphs=[];
   GS.od=0; GS.odReady=false; GS.hyperMoves=0; GS.odEarn=0; GS.roll=null; GS.boss=null; GS.fogs=[]; GS.lavas=[]; GS.freeMoves=0; GS.freezeAll=0; GS.movesSinceSave=8; GS.saveCore=null; GS.bgFx=[];
-  GS.level=1; GS.levelEarned=0; GS.levelDone=false; GS.wallet=0; GS.levelBestCombo=0; GS.levelBestEffect=null; GS.levelBestTier=0; GS.levelHazards=[]; GS.hazardTurn=0; GS.surge=0; GS.shieldMoves=0; GS.bonusReshuffle=0; GS.buyRelic=false; GS.saveOnStart=false; ENERGY_MAX=CONFIG.ENERGY.MAX; GS.energyMaxBonus=0; GS.energy=ENERGY_MAX; GS.odSlots={}; GS.luckyIdx=0; GS.coinMagnet=1; GS.shopCounts={}; GS.igniteStart=false; GS.turnCoinMult=1; GS.turnFx=[];
+  GS.level=1; GS.levelEarned=0; GS.levelDone=false; GS.wallet=0; GS.levelBestCombo=0; GS.levelBestEffect=null; GS.levelBestTier=0; GS.levelHazards=[]; GS.hazardTurn=0; GS.surge=0; GS.shieldMoves=0; GS.bonusReshuffle=0; GS.buyRelic=false; GS.saveOnStart=false; ENERGY_MAX=CONFIG.ENERGY.MAX; GS.energyMaxBonus=0; GS.energy=ENERGY_MAX; GS.odSlots={}; GS.luckyIdx=0; GS.luckyNum=pickLucky(0); GS.coinMagnet=1; GS.shopCounts={}; GS.igniteStart=false; GS.turnCoinMult=1; GS.turnFx=[];
   initBoard(); GS.state=STATES.IDLE;
 }
 boardReady=false; resize(); initBoard(); boardReady=true;
@@ -1916,7 +1916,7 @@ function spawnSaveCore(){
   hintOnce('save','💾 A SAVE CORE! It floats in its column and drops one row every move — tiles slide behind it. Hit it with an effect (4+ match, fusion…) before it falls off the bottom to save!');
 }
 function saveProgress(c,r){
-  const data={score:Math.floor(GS.score+GS.vaultCoins), wallet:Math.floor((GS.wallet||0)+GS.vaultCoins), levelEarned:Math.floor(GS.levelEarned||0), energyMaxBonus:GS.energyMaxBonus||0, coinMagnet:GS.coinMagnet||1, luckyIdx:GS.luckyIdx||0, shopCounts:GS.shopCounts||{}, relics:[...GS.relics], level:currentLevel(), adrenalineCharges:GS.adrenalineCharges, relicLevelBand:GS.relicLevelBand, at:Date.now()};
+  const data={score:Math.floor(GS.score+GS.vaultCoins), wallet:Math.floor((GS.wallet||0)+GS.vaultCoins), levelEarned:Math.floor(GS.levelEarned||0), energyMaxBonus:GS.energyMaxBonus||0, coinMagnet:GS.coinMagnet||1, luckyNum:GS.luckyNum||null, shopCounts:GS.shopCounts||{}, relics:[...GS.relics], level:currentLevel(), adrenalineCharges:GS.adrenalineCharges, relicLevelBand:GS.relicLevelBand, at:Date.now()};
   store.set('rf_save',JSON.stringify(data)); GS.movesSinceSave=0;
   const px=cX(c)+T/2, py=cY(r)+T/2; fxRing(px,py,'#7df9ff',T*3); fxRing(px,py,'#ffffff',T*2); for(let i=0;i<3;i++) burst(px,py,['#7df9ff','#ffffff','#2bd6ff'][i],24);
   addText(CW/2,GY+GH*0.45,'💾 PROGRESS SAVED','#7df9ff',52); flashScreen('#7df9ff',0.45); hitstop(0.12); sfx.unlock(); bgShock('#7df9ff');
@@ -2098,16 +2098,30 @@ function startNextLevel(){
   GS.state=STATES.FALL; GS.currentTurnIsSlide=false;
   if(GS.saveOnStart){ GS.saveOnStart=false; setTimeout(()=>saveProgress(Math.floor(COLS/2),Math.floor(ROWS/2)),600); }
 }
-const LUCKY_NUMBERS=[12345, 77777, 123456, 333333, 666666, 1234567, 3333333, 7777777, 12345678, 66666666];
-function nextLucky(){ return LUCKY_NUMBERS[GS.luckyIdx||0]; }
-function checkLucky(){
-  while(nextLucky() && GS.score>=nextLucky()){ const num=nextLucky(); GS.luckyIdx=(GS.luckyIdx||0)+1;
+/* ---------------------------------------------------------------------
+ * GELUKSGETALLEN: je score moet aan het einde van een zet EXACT op het getal uitkomen.
+ * Schiet je erover, dan kiest het spel een nieuw 'magisch' getal verderop — je bent nooit iets kwijt.
+ * ------------------------------------------------------------------- */
+const LUCKY_POOL=(()=>{ const set=new Set();
+  for(let len=5;len<=9;len++){ for(let d=1;d<=9;d++) set.add(+String(d).repeat(len));
+    for(let st=1;st+len-1<=9;st++){ let a=''; for(let i=0;i<len;i++) a+=(st+i); set.add(+a); }
+    for(let st=9;st-len+1>=1;st--){ let a=''; for(let i=0;i<len;i++) a+=(st-i); set.add(+a); } }
+  return [...set].filter(n=>n>=11111).sort((a,b)=>a-b); })();
+function pickLucky(score){ const gap=Math.max(2500, levelGoal(currentLevel())*0.6); return LUCKY_POOL.find(n=>n>score+gap) || null; }
+function nextLucky(){ if(GS.luckyNum==null) GS.luckyNum=pickLucky(GS.score||0); return GS.luckyNum; }
+function checkLuckyLanding(){
+  const num=nextLucky(); if(!num) return;
+  if(GS.score===num){
     const left=RELICS.some(r=>!hasRelic(r.id));
-    if(left){ GS.pendingRelicOffer=(+GS.pendingRelicOffer||0)+1; showPopup('🍀 LUCKY NUMBER '+num.toLocaleString('en-US')+'!', 'Your score hit a magic number — a hidden Relic reveals itself!', '#5dff3a'); }
+    if(left){ GS.pendingRelicOffer=(+GS.pendingRelicOffer||0)+1; showPopup('🍀 LUCKY NUMBER '+num.toLocaleString('en-US')+'!', 'You landed EXACTLY on a magic number — a hidden Relic reveals itself!', '#5dff3a'); }
     else { flyCoins(CW/2,GY+GH/2,num/10,'#5dff3a'); showPopup('🍀 LUCKY NUMBER '+num.toLocaleString('en-US')+'!', 'All Relics found — the reactor pays a lucky bonus instead.', '#5dff3a'); }
-    addText(CW/2,GY+GH*0.4,'🍀 '+num.toLocaleString('en-US'),'#5dff3a',60); flashScreen('#5dff3a',0.5); bgShock('#5dff3a'); sfx.jackpot(); }
+    addText(CW/2,GY+GH*0.4,'🍀 '+num.toLocaleString('en-US')+' EXACT!','#5dff3a',60); flashScreen('#5dff3a',0.6); bgShock('#5dff3a'); sfx.jackpot();
+    GS.luckyNum=pickLucky(GS.score);
+  } else if(GS.score>num){
+    const nn=pickLucky(GS.score); addText(L.scoreX+200,L.scoreY-30,'🍀 missed '+num.toLocaleString('en-US')+' → next '+(nn?nn.toLocaleString('en-US'):'—'),'#8fdc7a',22); GS.luckyNum=nn;
+  }
 }
-function earnCoins(n){ GS.score+=n; checkLucky(); GS.wallet=(GS.wallet||0)+n; GS.levelEarned=(GS.levelEarned||0)+n; if(!GS.levelDone&&GS.levelEarned>=levelGoal(GS.level)) { GS.levelDone=true; } }
+function earnCoins(n){ GS.score+=n; GS.wallet=(GS.wallet||0)+n; GS.levelEarned=(GS.levelEarned||0)+n; if(!GS.levelDone&&GS.levelEarned>=levelGoal(GS.level)) { GS.levelDone=true; } }
 function checkLevelUp(){ if(GS.levelDone&&GS.hyper) GS.odTime=Math.min(GS.odTime,0); }
 function _oldCheckLevelUp(){
   const lvl=currentLevel();
@@ -2228,18 +2242,21 @@ function updateMovePreview(){
   if(d.axis==='row') rotateRow(d.idx,d.ghostShift); else rotateCol(d.idx,d.ghostShift);
   const {groups}=findGroups(); const inLine=(c,r)=> d.axis==='row'? r===d.idx : c===d.idx;
   const gs=groups.filter(g=>g.cells.some(([c,r])=>inLine(c,r)));
-  let est=0, best=null, cells=[]; const effs=[];
+  let est=0, best=null, cells=[]; const effs=[]; let raw=0, exactOK=!GS.hyper;
   for(const g of gs){ const e=groupInfo(g); const n_=g.cells.length; const bonus=n_>=6?5:(n_===5?3:(n_===4?1.8:1));
-    for(const [c,r] of g.cells){ const cl=GS.board[r][c]; est+=(ELEM_VAL[cl.t]||10)*bonus; cells.push([c,r,ECOL[g.t]||'#fff']); }
+    for(const [c,r] of g.cells){ const cl=GS.board[r][c]; est+=(ELEM_VAL[cl.t]||10)*bonus; raw+=(ELEM_VAL[cl.t]||0)*(cl.gold?goldMult():1)*(cl.irr>0?2:1)*bonus; cells.push([c,r,ECOL[g.t]||'#fff']);
+      for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nc=c+dx,nr=r+dy; if(inGrid(nc,nr)&&isHazard(GS.board[nr][nc])) exactOK=false; } }
     let tier=e.tier; if(GS.hyper) tier=Math.min(3,tier+1); if((GS.surge||0)>0&&tier>0) tier=Math.min(3,tier+1); e.tier=tier;
-    if(ELEMENT_SET.has(g.t)&&tier>=1){ effs.push(e); if(!best||tier>best.tier) best=e; } }
+    if(ELEMENT_SET.has(g.t)&&tier>=1){ effs.push(e); if(!best||tier>best.tier) best=e; exactOK=false; } }
+  if(GS.saveCore) for(const [c,r] of cells){ if(c===GS.saveCore.c&&r===GS.saveCore.r) exactOK=false; }
   GS.board=orig;
   if(!gs.length) return;
   est*=rewardMult()*dangerMult()*(GS.hyper?3:1); let label=null, col='#ffffff';
   const big=effs; if(featureOn('fusion')&&big.length>=2){ const A=big[0], B=big.find(x=>x!==A&&x.t!==A.t)||big[1]; const def=fusionDef(A.t,B.t); if(def){ label='✦ FUSION: '+def.n.toUpperCase(); col=def.col; est*=2.5; } }
   if(!label&&best){ label=EFFECT_NAMES[best.t][best.tier]; col=ECOL[best.t]; est*=1+best.tier*0.8; }
   if(!label){ label=gs.length>1?(gs.length+' MATCHES'):'MATCH'; col='#cfe6ff'; }
-  d.preview={cells, label, col, est:Math.round(est/10)*10, tier:best?best.tier:0};
+  const E_=Math.round(raw*(hasRelic('glass')?1.5:1)); const exact=Math.round(E_*rewardMult()*dangerMult()*(GS.coinMagnet||1));
+  d.preview={cells, label, col, est:exactOK?exact:Math.round(est/10)*10, exact:exactOK, tier:best?best.tier:0};
 }
 function updateFusePreview(){ updateMovePreview();
   const d=GS.drag; d.fusePreview=null; return;
@@ -2690,7 +2707,7 @@ function update(realDt){
     let transfer = Math.round(Math.max(10, GS.vaultCoins * dt * 4));
     GS.vaultFlash=Math.max(GS.vaultFlash,0.35); // zachte gloed zolang de kluis leegloopt
     if(GS.vaultCoins > transfer) { GS.vaultCoins = Math.round(GS.vaultCoins - transfer); earnCoins(transfer);
-    } else { earnCoins(Math.round(GS.vaultCoins)); GS.vaultCoins = 0; if(GS.afterPayoutIdle){ GS.afterPayoutIdle=false; GS.state=STATES.IDLE; } else endResolve(); }
+    } else { earnCoins(Math.round(GS.vaultCoins)); GS.vaultCoins = 0; checkLuckyLanding(); if(GS.afterPayoutIdle){ GS.afterPayoutIdle=false; GS.state=STATES.IDLE; } else endResolve(); }
   }
   else if(GS.state===STATES.FUSE){ const fa=GS.fuseAnim; fa.t+=dt;
     if(fa.t>=FUSE_DUR){ GS.fuseAnim=null; if(checkFusion({a:fa.a,b:fa.b})){ gravity(); GS.state=STATES.FALL; } else { GS.state=STATES.RESOLVE; GS.stepDelay=.1; } } }
@@ -2976,7 +2993,7 @@ function render(now){
       ctx.globalAlpha=0.9; ctx.strokeStyle=col; ctx.lineWidth=3+pv.tier; if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(x+5,y+5,T-10,T-10,14); ctx.stroke(); } }
     ctx.restore();
     let mx=0,my=1e9; for(const [c,r] of pv.cells){ mx+=cX(c)+T/2; my=Math.min(my,cY(r)); } mx/=pv.cells.length;
-    const cost=Math.round(GS.drag.ghostCost||0); const afford=cost<=Math.round(GS.energy); const txt=(cost>0?'⚡'+cost+'  →  ':(GS.hyper?'FREE  →  ':''))+pv.label+'  ·  ~🪙'+pv.est.toLocaleString('en-US'); ctx.save(); const fs=pv.tier>=2?26:22; ctx.font='bold '+fs+'px '+UI_FONT; const half=ctx.measureText(txt).width/2+14;
+    const cost=Math.round(GS.drag.ghostCost||0); const afford=cost<=Math.round(GS.energy); const txt=(cost>0?'⚡'+cost+'  →  ':(GS.hyper?'FREE  →  ':''))+pv.label+'  ·  '+(pv.exact?'🪙':'~🪙')+pv.est.toLocaleString('en-US')+(pv.exact?'+':''); ctx.save(); const fs=pv.tier>=2?26:22; ctx.font='bold '+fs+'px '+UI_FONT; const half=ctx.measureText(txt).width/2+14;
     const tx=clamp(mx,half,CW-half), ty=Math.max(fs+6, my-24); ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.fillStyle='rgba(4,8,20,.88)'; if(ctx.roundRect){ ctx.beginPath(); ctx.roundRect(tx-half,ty-fs*0.85,half*2,fs*1.7,10); ctx.fill(); } ctx.strokeStyle=afford?pv.col:'#ff4a2a'; ctx.lineWidth=2; ctx.stroke();
     ctx.fillStyle=afford?pv.col:'#ff8a6a'; ctx.shadowColor=pv.col; ctx.shadowBlur=12; ctx.fillText(txt,tx,ty+1); ctx.restore(); }
@@ -3182,8 +3199,8 @@ function render(now){
     else { ctx.textAlign='center'; ctx.font='bold 13px Orbitron,Arial'; ctx.fillText(GS.hyper?(Math.max(0,GS.odTime).toFixed(0)+'s'):(lc+'/'+OD_NEED), MM.x+MM.w/2, MM.y+MM.h+26); } }
 
   { const ln=nextLucky(); if(ln&&!(L.mode==='stack'&&(GS.hyper||GS.boss))){ ctx.save(); ctx.font='bold 15px Orbitron,Arial'; ctx.fillStyle='rgba(120,255,90,.9)'; ctx.textAlign='left';
-      const near=GS.score/ln; if(near>0.9){ ctx.shadowColor='#5dff3a'; ctx.shadowBlur=10+8*Math.sin(pulse*8); }
-      ctx.fillText('🍀 next lucky number: '+ln.toLocaleString('en-US'), GX, L.mode==='stack'? GY-30 : L.scoreY+26); ctx.restore(); } }
+      const near=GS.score/ln; if(ln-GS.score<=Math.max(1500,levelGoal(currentLevel())*0.15)){ ctx.shadowColor='#5dff3a'; ctx.shadowBlur=10+8*Math.sin(pulse*8); }
+      const togo=ln-Math.floor(GS.score); ctx.fillText('🍀 land exactly on '+ln.toLocaleString('en-US')+'  ·  '+togo.toLocaleString('en-US')+' to go', GX, L.mode==='stack'? GY-30 : L.scoreY+26); ctx.restore(); } }
   { const rm=rewardMult(); ctx.save(); ctx.font='bold 20px Orbitron,Arial'; ctx.fillStyle='#ffd21f'; ctx.shadowColor='#ffb300'; ctx.shadowBlur=10;
     if(L.mode==='stack'){ ctx.textAlign='left'; ctx.fillText('💰 REWARD ×'+rm, GX, L.levelY); } else { ctx.textAlign='right'; ctx.fillText('💰 REWARD ×'+rm, GX+GW, L.levelY-30); }
     ctx.restore(); }
@@ -3398,7 +3415,7 @@ function continueFromSave(){
   const sv=loadSave(); if(!sv) return;
   const overEl=document.getElementById('over'); if(overEl) overEl.classList.add('hidden'); const titleEl=document.getElementById('title'); if(titleEl) titleEl.classList.add('hidden');
   if(!gameStarted){ gameStarted=true; initAudio(); if(AC&&AC.state==='suspended') AC.resume().catch(()=>{}); }
-  reset(); GS.score=sv.score; GS.level=sv.level||1; GS.wallet=(sv.wallet!=null?sv.wallet:sv.score); GS.displayScore=GS.wallet; GS.levelEarned=Math.min(sv.levelEarned||0, levelGoal(GS.level)-1); GS.energyMaxBonus=sv.energyMaxBonus||0; GS.coinMagnet=sv.coinMagnet||1; GS.shopCounts=sv.shopCounts||{}; GS.luckyIdx=sv.luckyIdx!=null?sv.luckyIdx:LUCKY_NUMBERS.filter(n=>n<=sv.score).length; ENERGY_MAX=CONFIG.ENERGY.MAX+GS.energyMaxBonus; GS.levelHazards=hazardPoolFor(GS.level).map(h=>h[2]); GS.relics=new Set(sv.relics||[]); GS.adrenalineCharges=sv.adrenalineCharges||1; GS.relicLevelBand=sv.relicLevelBand||0;
+  reset(); GS.score=sv.score; GS.level=sv.level||1; GS.wallet=(sv.wallet!=null?sv.wallet:sv.score); GS.displayScore=GS.wallet; GS.levelEarned=Math.min(sv.levelEarned||0, levelGoal(GS.level)-1); GS.energyMaxBonus=sv.energyMaxBonus||0; GS.coinMagnet=sv.coinMagnet||1; GS.shopCounts=sv.shopCounts||{}; GS.luckyNum=(sv.luckyNum&&sv.luckyNum>sv.score)?sv.luckyNum:pickLucky(sv.score); ENERGY_MAX=CONFIG.ENERGY.MAX+GS.energyMaxBonus; GS.levelHazards=hazardPoolFor(GS.level).map(h=>h[2]); GS.relics=new Set(sv.relics||[]); GS.adrenalineCharges=sv.adrenalineCharges||1; GS.relicLevelBand=sv.relicLevelBand||0;
   GS.lastAnnouncedLevel=currentLevel(); GS.energy=ENERGY_MAX; initBoard();
   showPopup('💾 SAVE LOADED', 'Back at level '+currentLevel()+' with '+Math.floor(sv.score).toLocaleString('en-US')+' coins'+(GS.relics.size?' and '+GS.relics.size+' relic'+(GS.relics.size>1?'s':''):'')+'.', '#7df9ff');
 }
