@@ -125,7 +125,7 @@
       <div id="recipeList"></div>
       <div class="helpSectionTitle">⚛ Deep Mechanics</div>
       <div id="mechanicsGlossary" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:920px;margin:0 auto;">
-        <div class="eg wide"><div class="nm" style="color:#ff2d78;">🚀 Overdrive &amp; Jackpot Roll</div><div class="ds">REACTOR IGNITION: light 5 different element cells — a 5+ match lights its element’s cell, a 4-match half, a fusion lights both. When 5 are lit: a 12-second rush — free moves, all coins ×3 and every match one tier stronger. At the end a Jackpot Roll multiplies everything you earned (×2 up to ×25).</div></div>
+        <div class="eg wide"><div class="nm" style="color:#ff2d78;">🚀 Overdrive &amp; Jackpot Roll</div><div class="ds">Charge it with big matches from your own move: 4-match = 1 point, 5-match = 2, 6+ or L/T = 3, fusions count both. Cascades don’t count. At 8 points: a 12-second rush — free moves, all coins ×3 and every match one tier stronger. At the end a Jackpot Roll multiplies everything you earned (×2 up to ×25).</div></div>
         <div class="eg wide"><div class="nm" style="color:#7df9ff;">💾 Save Core</div><div class="ds">From level 2, now and then. It floats in a fixed column and drops one row every move — tiles slide behind it. Hit it with an effect before it falls off the bottom. Saved runs can be continued as often as you like.</div></div>
         <div class="eg wide"><div class="nm" style="color:#c26bff;">⚛ Relics &amp; 🍀 Lucky Numbers</div><div class="ds">Relics are rare: buy a Relic Crate in the shop, or land EXACTLY on the lucky number shown in the HUD (like 12,345 · 22,222 · 123,456 · 666,666) at the end of a move. Overshoot it and a new lucky number appears further on. Tip: the drag preview shows the exact coins of a plain match (cascades can add more).</div></div>
         <div class="eg"><div class="nm" style="color:#ff3a2a;">☢ Reactor Core · L4</div><div class="ds">Counts down every move. Defuse it with a match next to it — bonus × moves left. At 0: meltdown.</div></div>
@@ -385,7 +385,7 @@ function computeLayout(aspect){
     const side=30, top=200, bottom=290; const needW=GW+side*2, needH=top+GH+bottom;
     CH=Math.round(Math.max(needH, needW/aspect)); CW=Math.round(CH*aspect);
     GX=Math.round((CW-GW)/2); GY=Math.round((CH-needH)/2+top);
-    L.energy={x:GX,y:GY+GH+24,w:GW,h:26,horiz:true}; L.mult={x:GX,y:GY+GH+64,w:GW,h:44,horiz:true};
+    L.energy={x:GX,y:GY+GH+24,w:GW,h:26,horiz:true}; L.mult={x:GX,y:GY+GH+64,w:GW,h:22,horiz:true};
     VAULT_X=GX+60; VAULT_Y=GY+GH+232;
     L.scoreX=GX; L.scoreY=GY-112; L.scoreSize=40; L.levelY=GY-62; L.levelBarY=GY-48;
     L.bannerY=GY-22;
@@ -893,7 +893,7 @@ const RELICS = [
   { id:'echo',    n:'Ghost Echo',     icon:'👻', d:'Every 10th move, a Ghost repeats your last swipe for free.' },
   { id:'over',    n:'Overcharge',     icon:'⚡', d:'Bolt tiles give double energy. Every move costs +1 extra energy.' },
   { id:'vamp',    n:'Vampiric Core',  icon:'🩸', d:'Every Vortex tile you match grants +2 energy.' },
-  { id:'stellar', n:'Turbo Core',     icon:'🚀', d:'4-matches light an Overdrive cell fully (normally only half).' },
+  { id:'stellar', n:'Turbo Core',     icon:'🚀', d:'4-matches give 2 Overdrive charge points instead of 1.' },
   { id:'vault',   n:'Iron Vault',     icon:'🏦', d:'Vault coins transfer instantly. Gold tiles pay ×3 instead of ×5.' },
   { id:'cryo',    n:'Cryo Core',      icon:'❄️', d:'Freezes last 2 turns longer. Every matched Ice tile heals +1 energy.' },
   { id:'second',  n:'Second Wind',    icon:'🛡️', d:'The Adrenaline Shield can trigger twice per run instead of once.' },
@@ -984,7 +984,7 @@ function reset(){
   GS.moveCount=0; GS.lastSwipe=null; GS.echoActive=false; GS.echoDoneForMove=0;
   GS.adrenalineCharges=1; GS.adrenalineUsed=0; GS.telegraphs=[];
   GS.od=0; GS.odReady=false; GS.hyperMoves=0; GS.odEarn=0; GS.roll=null; GS.boss=null; GS.fogs=[]; GS.lavas=[]; GS.freeMoves=0; GS.freezeAll=0; GS.movesSinceSave=8; GS.saveCore=null; GS.bgFx=[];
-  GS.level=1; GS.levelEarned=0; GS.levelDone=false; GS.wallet=0; GS.levelBestCombo=0; GS.levelBestEffect=null; GS.levelBestTier=0; GS.levelHazards=[]; GS.hazardTurn=0; GS.surge=0; GS.shieldMoves=0; GS.bonusReshuffle=0; GS.buyRelic=false; GS.saveOnStart=false; ENERGY_MAX=CONFIG.ENERGY.MAX; GS.energyMaxBonus=0; GS.energy=ENERGY_MAX; GS.odSlots={}; GS.luckyIdx=0; GS.luckyNum=pickLucky(0); GS.coinMagnet=1; GS.shopCounts={}; GS.igniteStart=false; GS.turnCoinMult=1; GS.turnFx=[];
+  GS.level=1; GS.levelEarned=0; GS.levelDone=false; GS.wallet=0; GS.levelBestCombo=0; GS.levelBestEffect=null; GS.levelBestTier=0; GS.levelHazards=[]; GS.hazardTurn=0; GS.surge=0; GS.shieldMoves=0; GS.bonusReshuffle=0; GS.buyRelic=false; GS.saveOnStart=false; ENERGY_MAX=CONFIG.ENERGY.MAX; GS.energyMaxBonus=0; GS.energy=ENERGY_MAX; GS.odSlots={}; GS.odCharge=0; GS.luckyIdx=0; GS.luckyNum=pickLucky(0); GS.coinMagnet=1; GS.shopCounts={}; GS.igniteStart=false; GS.turnCoinMult=1; GS.turnFx=[];
   initBoard(); GS.state=STATES.IDLE;
 }
 boardReady=false; resize(); initBoard(); boardReady=true;
@@ -1745,7 +1745,7 @@ function applyEffect(e,rm){
   if(hasRelic('stellar')&&tier===1&&e.t!==BOLT) tier=1;
   const px=cX(e.c)+T/2, py=cY(e.r)+T/2; const col=ECOL[e.t];
   const label=(nm)=>{ if(tier>=(GS.levelBestTier||0)){ GS.levelBestTier=tier; GS.levelBestEffect=nm; } addText(px,py-30,nm,col,tier===3?52:(tier===2?38:26)); fxRing(px,py,col,T*(1+tier*0.8)); bgShock(col); if(tier>=2) bgEvent(e.t,tier===3?1:0.55,px,py); };
-  if(!GS.hyper) chargeElement(e.t, e.tier>=2?2:(e.tier>=1?1:0)); bossHit([0,1,2,4][tier],px,py,col);
+  if(!GS.hyper) chargeOD(e.tier>=3?3:(e.tier>=2?2:(e.tier>=1?(hasRelic('stellar')?2:1):0)), col); bossHit([0,1,2,4][tier],px,py,col);
   switch(e.t){
     case BOLT:
       if(tier===1){ zapRandom(rm,3,px,py,'#fff36a',false); energyGain(2,px,py); label('⚡ SPARKS'); }
@@ -1845,7 +1845,7 @@ function applyFusion(A,B,rm){
     else if(nm==='pullHazards'){ for(const [c,r] of hazardCells(false)){ rm.add(key(c,r)); fxSuck(cX(c)+T/2,cY(r)+T/2,mx,my); } }
     else if(nm==='nuke'){ fxNuke(mx,my); }
   }
-  clearFogNear(mc,mr,3); bossHit(5,mx,my,def.col); chargeElement(A.t,2); chargeElement(B.t,2);
+  clearFogNear(mc,mr,3); bossHit(5,mx,my,def.col); chargeOD(Math.min(3,A.tier||1)+Math.min(3,B.tier||1), def.col);
   GS.turnCoinMult=Math.max(GS.turnCoinMult||1,2);
   addText(mx,my-10,'✦ '+def.n.toUpperCase()+' ✦',def.col,46); fxRing(mx,my,def.col,T*3); bgShock(def.col); bgShock('#ffffff');
   hitstop(0.14); boom(1.8); GS.shake=Math.max(GS.shake,16); GS.shakeSpecial=true; GS.timeScale=Math.min(GS.timeScale,0.3);
@@ -1875,14 +1875,16 @@ function fxWaveRow(r){ const f=FX_POOL.acquire(); if(!f) return; f.k='wave'; f.y
  * ------------------------------------------------------------------- */
 const OD_MOVES=6, OD_TIME=12;
 const OD_NEED=5; const OD_ELEMS=[BOLT,FIRE,ICE,WAVE,COIN,VX,RAD];
-function litCount(){ let n=0; for(const t of OD_ELEMS) if(((GS.odSlots||{})[t]||0)>=2) n++; return n; }
-function chargeElement(t,h){ if(GS.hyper||GS.tut.active||!OD_ELEMS.includes(t)) return; if(!GS.odSlots) GS.odSlots={};
-  if(hasRelic('stellar')&&h===1) h=2; const prev=GS.odSlots[t]||0; GS.odSlots[t]=Math.min(2,prev+h);
-  if(prev<2&&GS.odSlots[t]>=2){ const n=litCount(); addText(CW/2,GY+GH*0.62,'🔥 '+ENAMES[t].toUpperCase()+' CELL LIT · '+Math.min(n,OD_NEED)+'/'+OD_NEED,ECOL[t],34); tone(500+n*120,900+n*160,.2,'triangle',.12); bgShock(ECOL[t]); GS.cellPulse=GS.cellPulse||{}; GS.cellPulse[t]=1; }
-  if(litCount()>=OD_NEED) GS.odReady=true; }
+const OD_POINTS=8;
+function litCount(){ return Math.min(OD_POINTS, GS.odCharge||0); }
+function chargeOD(pts,col,label){ if(GS.hyper||GS.tut.active||pts<=0) return; if(GS.comboChain>1) return;
+  const prev=GS.odCharge||0; GS.odCharge=Math.min(OD_POINTS,prev+pts); GS.odPulse=1;
+  addText(CW/2,GY+GH*0.66,'🚀 +'+pts+'  ·  '+GS.odCharge+'/'+OD_POINTS,col||'#ff2d78',30); tone(500+GS.odCharge*90,900+GS.odCharge*120,.18,'triangle',.11);
+  if(GS.odCharge>=OD_POINTS) GS.odReady=true; }
+function chargeElement(t,h){ }
 function addOD(n){ return; if(GS.hyper||GS.tut.active) return; GS.od=Math.min(100,(GS.od||0)+n*(hasRelic('stellar')?1.5:1)); if(GS.od>=100) GS.odReady=true; }
 function startOverdrive(){
-  GS.hyper=true; GS.odTime=OD_TIME; GS.odTick=OD_TIME; GS.hyperMoves=99; GS.odEarn=0; GS.od=0; GS.odReady=false; GS.odSlots={};
+  GS.hyper=true; GS.odTime=OD_TIME; GS.odTick=OD_TIME; GS.hyperMoves=99; GS.odEarn=0; GS.od=0; GS.odReady=false; GS.odSlots={}; GS.odCharge=0;
   addText(CW/2,GY+GH*0.42,'🚀 OVERDRIVE!','#ff2d78',64); addText(CW/2,GY+GH*0.42+70,'FREE MOVES · ×3 COINS · GO GO GO!','#ffd21f',30); hintOnce('od','🚀 OVERDRIVE: '+OD_TIME+' seconds of free moves, ×3 coins and stronger effects. Swipe as fast as you can — a jackpot roll waits at the end!');
   boom(1.8); GS.shake=14; GS.shakeSpecial=true; flashScreen('#ff2d78',0.5); bgShock('#ff2d78'); sfx.ready();
 }
@@ -2031,7 +2033,7 @@ const SHOP_ITEMS=[
   {id:'magnet',  icon:'🧲', n:'Coin Magnet',     perm:true,  f:1.6, g:1.6, d:()=>'+10% coins from everything (now +'+Math.round(((GS.coinMagnet||1)-1)*100)+'%).'},
   {id:'relic',   icon:'⚛', n:'Relic Crate',     perm:true,  f:2.6, g:1.4, d:()=>'Choose 1 of 2 Relics. Relics are rare — otherwise only lucky numbers reveal them.'},
   {id:'surge',   icon:'💥', n:'Power Surge',     perm:false, f:0.7, d:()=>'Your first 3 effects are one tier stronger (4-match plays like a 5).'},
-  {id:'odstart', icon:'🔥', n:'Ignition Spark',  perm:false, f:0.8, d:()=>'Start with 2 Overdrive cells already lit.'},
+  {id:'odstart', icon:'🔥', n:'Ignition Spark',  perm:false, f:0.8, d:()=>'Start with 3 of the 8 Overdrive charge points.'},
   {id:'shield',  icon:'🛡️', n:'Hazard Shield',   perm:false, f:0.55, d:()=>'No new hazards for the first 12 moves.'},
   {id:'reshuf',  icon:'🔄', n:'Spare Reshuffle', perm:false, f:0.45, d:()=>'One extra reshuffle when you run out of moves.'},
   {id:'save',    icon:'💾', n:'Instant Save',    perm:false, f:0.9, d:()=>'Your run is saved as soon as the level starts.'},
@@ -2094,7 +2096,7 @@ function startNextLevel(){
   if(l>=PRESTIGE_START_LEVEL){ GS.prestigeLevel++; store.set('rf_prestige',String(GS.prestigeLevel)); }
   if(l>=CONFIG.WORMHOLE.START_LEVEL&&Math.random()<CONFIG.WORMHOLE.CHANCE_PER_LEVEL){ GS.wormholeActive=true; showPopup('🌌 WORMHOLE GRID','Rows wrap around the edges for matches this level!','#7df9ff'); } else GS.wormholeActive=false;
   if(GS.buyRelic){ GS.buyRelic=false; GS.pendingRelicOffer=true; }
-  if(GS.igniteStart){ GS.igniteStart=false; const un=OD_ELEMS.filter(t=>((GS.odSlots||{})[t]||0)<2&&(t!==RAD||l>=3)); for(let i=0;i<2&&un.length;i++){ const t=un.splice(rnd(un.length),1)[0]; GS.odSlots=GS.odSlots||{}; GS.odSlots[t]=2; } }
+  if(GS.igniteStart){ GS.igniteStart=false; GS.odCharge=Math.max(GS.odCharge||0,3); }
   GS.state=STATES.FALL; GS.currentTurnIsSlide=false;
   if(GS.saveOnStart){ GS.saveOnStart=false; setTimeout(()=>saveProgress(Math.floor(COLS/2),Math.floor(ROWS/2)),600); }
 }
@@ -3183,20 +3185,17 @@ function render(now){
     ctx.restore();
   }
 
-  { const mChain=GS.comboChain; const slots=GS.odSlots||{}; const els=OD_ELEMS.filter(t=>t!==RAD||currentLevel()>=3); const n=els.length;
+  { const mChain=GS.comboChain; const ch=GS.hyper?OD_POINTS:litCount(); const pul=GS.odPulse||0; GS.odPulse=Math.max(0,pul-0.03);
     ctx.fillStyle='rgba(6,18,26,.92)'; ctx.fillRect(MM.x,MM.y,MM.w,MM.h);
-    if(GS.hyper){ const tf=clamp(GS.odTime/OD_TIME,0,1); const g=meterGrad(MM); g.addColorStop(0,'#ff2050'); g.addColorStop(1,'#ffd21f'); meterFill(MM,tf,g); }
-    const sz=MM.horiz? Math.min(MM.h+18, MM.w/n-6) : Math.min(MM.w+6, MM.h/n-8);
-    els.forEach((t,i)=>{ const cx=MM.horiz? MM.x+(i+0.5)*MM.w/n : MM.x+MM.w/2; const cy=MM.horiz? MM.y+MM.h/2 : MM.y+(i+0.5)*MM.h/n; const v=GS.hyper?2:(slots[t]||0);
-      const pul=(GS.cellPulse&&GS.cellPulse[t])||0; if(pul>0) GS.cellPulse[t]=Math.max(0,pul-0.03); const s2=sz*(1+0.35*pul);
-      ctx.save(); ctx.globalAlpha= v>=2?1:(v===1?0.55:0.18); if(v>=2){ ctx.globalCompositeOperation='lighter'; const gs=s2*1.7; ctx.drawImage(glowSprite(ECOL[t]),cx-gs/2,cy-gs/2,gs,gs); ctx.globalCompositeOperation='source-over'; }
-      ctx.drawImage(SPR.base[t],cx-s2/2,cy-s2/2,s2,s2); ctx.restore();
-      if(v===1){ ctx.save(); ctx.strokeStyle=ECOL[t]; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(cx,cy,s2*0.55,-Math.PI/2,Math.PI/2); ctx.stroke(); ctx.restore(); } });
-    ctx.strokeStyle=GS.hyper?'#ff2d78':(litCount()>=OD_NEED-1?'#ffd21f':'#c26bff'); ctx.lineWidth=2; ctx.strokeRect(MM.x,MM.y,MM.w,MM.h);
-    const lc=Math.min(litCount(),OD_NEED); const lbl=GS.hyper?('×3 · '+Math.max(0,GS.odTime).toFixed(1)+'s'):(lc+'/'+OD_NEED+' CELLS'+(mChain>=2?'  ·  ×'+cascadeMultiplier(mChain):''));
+    const g=meterGrad(MM); g.addColorStop(0,'#7a3fae'); g.addColorStop(.7,'#ff2d78'); g.addColorStop(1,'#ffd21f');
+    const frac=GS.hyper?clamp(GS.odTime/OD_TIME,0,1):ch/OD_POINTS; ctx.globalAlpha=GS.hyper?1:(ch>=OD_POINTS-1?0.75+0.25*Math.sin(pulse*10):1); meterFill(MM,frac,g); ctx.globalAlpha=1;
+    if(pul>0){ ctx.save(); ctx.globalCompositeOperation='lighter'; ctx.globalAlpha=pul*0.6; ctx.fillStyle='#ff9ad0'; ctx.fillRect(MM.x,MM.y,MM.w,MM.h); ctx.restore(); }
+    meterTicks(MM, OD_POINTS);
+    ctx.strokeStyle=GS.hyper?'#ff2d78':(ch>=OD_POINTS-2?'#ffd21f':'#c26bff'); ctx.lineWidth=2; ctx.strokeRect(MM.x,MM.y,MM.w,MM.h);
+    const lbl=GS.hyper?('×3 · '+Math.max(0,GS.odTime).toFixed(1)+'s'):(ch+'/'+OD_POINTS+(mChain>=2?'  ·  ×'+cascadeMultiplier(mChain):''));
     ctx.fillStyle=GS.hyper?'#ff5599':'#c26bff';
     if(MM.horiz){ ctx.textAlign='right'; ctx.font='bold 20px Orbitron,Arial'; ctx.fillText('🚀 OVERDRIVE '+lbl, MM.x+MM.w, MM.y+MM.h+34); }
-    else { ctx.textAlign='center'; ctx.font='bold 13px Orbitron,Arial'; ctx.fillText(GS.hyper?(Math.max(0,GS.odTime).toFixed(0)+'s'):(lc+'/'+OD_NEED), MM.x+MM.w/2, MM.y+MM.h+26); } }
+    else { ctx.textAlign='center'; ctx.font='bold 13px Orbitron,Arial'; ctx.fillText(GS.hyper?(Math.max(0,GS.odTime).toFixed(0)+'s'):(ch+'/'+OD_POINTS), MM.x+MM.w/2, MM.y+MM.h+26); } }
 
   { const ln=nextLucky(); if(ln&&!(L.mode==='stack'&&(GS.hyper||GS.boss))){ ctx.save(); ctx.font='bold 15px Orbitron,Arial'; ctx.fillStyle='rgba(120,255,90,.9)'; ctx.textAlign='left';
       const near=GS.score/ln; if(ln-GS.score<=Math.max(1500,levelGoal(currentLevel())*0.15)){ ctx.shadowColor='#5dff3a'; ctx.shadowBlur=10+8*Math.sin(pulse*8); }
